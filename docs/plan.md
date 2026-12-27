@@ -42,6 +42,7 @@ laptop -> pencatat (1x per menit) -> database -> model -> website
 | Pencatat | src/collector         | memanggil pembaca tiap menit, menyimpan            |
 | Database | src/modules/history   | satu-satunya yang menyentuh SQLite                 |
 | Model    | src/modules/model     | fungsi hitung murni, tanpa database dan tampilan   |
+| Penyaji  | src/modules/live      | menyiapkan catatan untuk halaman                   |
 | Website  | src/app               | menampilkan, bertanya berkala                      |
 
 ## Setup
@@ -49,7 +50,7 @@ laptop -> pencatat (1x per menit) -> database -> model -> website
 - [x] 2. Pembaca. Selesai kalau: angkanya cocok dengan macOS.
 - [ ] 3. Pencatat dan database. Selesai kalau: ada baris baru tiap menit, dan waktu tidur tercatat sebagai jeda.
       Barisnya sudah masuk tiap menit. Jeda karena tidur belum dicoba dengan laptop yang benar-benar ditutup.
-- [ ] 4. Halaman live. Selesai kalau: angkanya berubah sendiri saat charger dicabut.
+- [x] 4. Halaman live. Selesai kalau: angkanya berubah sendiri saat charger dicabut.
 
 ## Sesudah setup
 5. Model menebak 1 jam ke depan.
