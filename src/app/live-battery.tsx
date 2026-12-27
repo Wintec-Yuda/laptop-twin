@@ -4,11 +4,11 @@ import dynamic from "next/dynamic";
 import { Fragment, useEffect, useState } from "react";
 import type { LivePrediction, LiveReading, LiveSnapshot } from "@/modules/live/live-snapshot";
 import { chargeAfter } from "@/modules/model/predict-charge";
-import { scenarioCurrent, type Scenario } from "@/modules/model/scenario";
+import { hoursUntilEmpty, scenarioCurrent, type Scenario } from "@/modules/model/scenario";
 import type { ScoreBoard } from "@/modules/model/score-models";
 import { ForecastChart } from "./forecast-chart";
-import { percent } from "./format";
-import type { LaptopState } from "./laptop-scene";
+import { duration, number, percent, watts } from "./format";
+import type { LaptopLabels, LaptopState } from "./laptop-scene";
 import { ScenarioPanel } from "./scenario-panel";
 
 // Three.js cukup besar dan hanya bisa jalan di browser, jadi dimuat terpisah sesudah angkanya tampil.
@@ -101,9 +101,12 @@ export function LiveBattery() {
         <p className="mt-2 opacity-70">
           {describe(latest)} Menu bar menampilkan {latest.shownPercent}%.
         </p>
-        <dl className="mt-8 grid grid-cols-3 gap-4 border-y border-current/15 py-4">
+        <dl className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 border-y border-current/15 py-4">
           <Fact label="Isi" value={`${number(latest.chargeMah)} mAh`} />
           <Fact label="Arus" value={current(latest.currentMa)} />
+          <Fact label="Daya" value={watts(latest.currentMa, latest.voltageMv)} />
+          <Fact label="Kapasitas dibanding baru" value={percent(latest.healthPercent)} />
+          <Fact label="Siklus" value={number(latest.cycleCount)} />
           <Fact label="Diukur" value={clock(latest.measuredAt)} />
         </dl>
       </section>
@@ -160,16 +163,39 @@ function laptopState(latest: LiveReading, snapshot: LiveSnapshot, scenario: Scen
       currentMa,
       pluggedIn: false,
       screenOn: scenario.activeMinutes > 0,
+      labels: labelsFor(latest, currentMa, hoursUntilEmpty(latest.chargeMah, snapshot.usage, scenario)),
     };
   }
 
+  const prediction = snapshot.predictions[0];
+  const hoursLeft = prediction && prediction.averageMa < 0 ? latest.chargeMah / -prediction.averageMa : null;
+
   return {
     chargePercent: latest.rawPercent,
-    nextPercent: snapshot.predictions[0]?.rawPercent ?? null,
+    nextPercent: prediction?.rawPercent ?? null,
     // Angka basi tidak boleh terlihat bergerak seolah sedang terjadi.
     currentMa: snapshot.stale ? 0 : latest.currentMa,
     pluggedIn: latest.pluggedIn,
     screenOn: !snapshot.stale && (latest.pluggedIn || Math.abs(latest.currentMa) >= ACTIVE_FROM_MA),
+    labels: labelsFor(latest, snapshot.stale ? 0 : latest.currentMa, hoursLeft),
+  };
+}
+
+/** Yang biasanya ingin diketahui pemilik laptop, ditulis di bagian yang bersangkutan. */
+function labelsFor(latest: LiveReading, currentMa: number, hoursLeft: number | null): LaptopLabels {
+  return {
+    flow:
+      currentMa === 0
+        ? null
+        : {
+            title: `${currentMa > 0 ? "Masuk" : "Keluar"} ${watts(currentMa, latest.voltageMv)}`,
+            note: `${number(Math.round(Math.abs(currentMa)))} mA`,
+          },
+    battery: {
+      title: hoursLeft === null ? `Isi ${number(latest.chargeMah)} mAh` : `Tahan ± ${duration(hoursLeft)}`,
+      note: hoursLeft === null ? `dari ${number(latest.fullMah)} mAh` : `sisa ${number(latest.chargeMah)} mAh`,
+    },
+    health: { title: `Kapasitas ${Math.round(latest.healthPercent)}%`, note: `${number(latest.cycleCount)} siklus` },
   };
 }
 
@@ -283,10 +309,6 @@ function points(value: number): string {
 function lean(bias: number): string {
   if (Math.abs(bias) < 0.3) return "seimbang";
   return `${points(Math.abs(bias))} ${bias > 0 ? "terlalu optimis" : "terlalu pesimis"}`;
-}
-
-function number(value: number): string {
-  return value.toLocaleString("id-ID");
 }
 
 function clock(iso: string): string {

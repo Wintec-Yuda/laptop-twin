@@ -2,6 +2,7 @@
 
 import { hoursUntilEmpty, scenarioCurrent, usualScenario, type Scenario } from "@/modules/model/scenario";
 import type { UsageLevels } from "@/modules/model/usage-levels";
+import { duration } from "./format";
 
 type ScenarioPanelProps = {
   chargeMah: number;
@@ -109,13 +110,4 @@ function Slider({ label, shown, onChange, ...input }: SliderProps) {
       />
     </label>
   );
-}
-
-/** Makin jauh tebakannya makin kasar pembulatannya, supaya tidak terlihat lebih pasti dari sebenarnya. */
-function duration(hours: number): string {
-  if (hours >= 10) return `${Math.round(hours)} jam`;
-  const minutes = Math.round((hours * 60) / 10) * 10;
-  if (minutes < 60) return `${minutes} menit`;
-  const rest = minutes % 60;
-  return `${Math.floor(minutes / 60)} jam${rest ? ` ${rest} menit` : ""}`;
 }

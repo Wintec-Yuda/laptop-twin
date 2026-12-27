@@ -16,6 +16,10 @@ export type LiveReading = {
   rawPercent: number;
   shownPercent: number;
   currentMa: number;
+  voltageMv: number;
+  /** Kapasitas penuh sekarang dibanding saat baru, dalam persen. */
+  healthPercent: number;
+  cycleCount: number;
   pluggedIn: boolean;
   charging: boolean;
   /** Jeda tepat sebelum catatan ini, kalau ada. */
@@ -73,6 +77,9 @@ export function buildLiveSnapshot(rows: HistoryRow[], now: Date, limit = 10): Li
           rawPercent: (row.chargeMah / row.fullMah) * 100,
           shownPercent: row.shownPercent,
           currentMa: row.currentMa,
+          voltageMv: row.voltageMv,
+          healthPercent: (row.fullMah / row.designMah) * 100,
+          cycleCount: row.cycleCount,
           pluggedIn: row.pluggedIn,
           charging: row.charging,
           gapBefore: gap

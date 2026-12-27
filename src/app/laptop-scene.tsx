@@ -15,7 +15,13 @@ export type LaptopState = {
   currentMa: number;
   pluggedIn: boolean;
   screenOn: boolean;
+  labels: LaptopLabels;
 };
+
+type Label = { title: string; note: string };
+
+/** Tulisan jadi untuk tiap bagian. Null berarti bagian itu sedang tidak perlu label. */
+export type LaptopLabels = { flow: Label | null; battery: Label; health: Label };
 
 // Satuan 1 = 1 cm. Ukuran luar MacBook Air M1: 30,4 x 21,2 cm.
 const WIDTH = 30.4;
@@ -39,31 +45,80 @@ export default function LaptopScene({ state }: { state: LaptopState }) {
   // Awalnya mengikuti pengaturan "Kurangi gerakan" di komputer, tapi tetap bisa dijalankan sendiri.
   const [moving, setMoving] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const flowing = state.currentMa !== 0;
+  const labelElements = useRef<{ [key in keyof LaptopLabels]?: HTMLDivElement | null }>({});
+  const lineElements = useRef<{ [key in keyof LaptopLabels]?: SVGLineElement | null }>({});
+
+  /** Menarik garis penunjuk dari label ke titiknya di laptop. */
+  const pointTo: PointTo = (key, x, y) => {
+    const label = labelElements.current[key];
+    const line = lineElements.current[key];
+    if (!label || !line) return;
+    const below = label.offsetTop > y;
+    line.setAttribute("x1", String(label.offsetLeft + label.offsetWidth / 2));
+    line.setAttribute("y1", String(below ? label.offsetTop : label.offsetTop + label.offsetHeight));
+    line.setAttribute("x2", String(x));
+    line.setAttribute("y2", String(y));
+  };
 
   if (!supported) {
     return <p className="mt-8 text-sm opacity-70">Browser ini tidak bisa menampilkan 3D. Semua angkanya tetap ada di bawah.</p>;
   }
 
   return (
-    <div ref={frame} className="relative mt-6 h-72 sm:h-96">
-      <div role="img" aria-label={describe(state)} className="h-full cursor-grab active:cursor-grabbing [&_canvas]:touch-pan-y!">
-        <Canvas flat frameloop="demand" dpr={[1, 1.5]} camera={{ position: [21, 38, 50], fov: 34 }}>
-          <ambientLight intensity={1.4} />
-          <directionalLight position={[12, 30, 20]} intensity={2.2} />
-          <Controls />
-          <Ticker running={visible && moving && flowing} />
-          <Lid state={state} />
-          <Base />
-          <Battery chargePercent={state.chargePercent} nextPercent={state.nextPercent} />
-          {state.pluggedIn && <Cable />}
-          <Flow currentMa={state.currentMa} />
-        </Canvas>
-      </div>
+    <div className="mt-6">
+      <div ref={frame} className="relative h-96 pb-16 sm:h-[28rem]">
+        <div role="img" aria-label={describe(state)} className="h-full cursor-grab active:cursor-grabbing [&_canvas]:touch-pan-y!">
+          <Canvas flat frameloop="demand" dpr={[1, 1.5]} camera={{ position: [22, 40, 53], fov: 34 }}>
+            <ambientLight intensity={1.4} />
+            <directionalLight position={[12, 30, 20]} intensity={2.2} />
+            <Controls />
+            <Ticker running={visible && moving && flowing} />
+            <Lid state={state} />
+            <Base />
+            <Battery chargePercent={state.chargePercent} nextPercent={state.nextPercent} />
+            {state.pluggedIn && <Cable />}
+            <Flow currentMa={state.currentMa} />
+            <LabelTracker charging={state.currentMa > 0} onMove={pointTo} />
+          </Canvas>
+        </div>
+        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
+          {LABEL_KEYS.map(
+            (key) =>
+              state.labels[key] && (
+                <line
+                  key={key}
+                  ref={(element) => {
+                    lineElements.current[key] = element;
+                  }}
+                  stroke="currentColor"
+                  strokeOpacity={0.6}
+                />
+              ),
+          )}
+        </svg>
+        {LABEL_KEYS.map((key) => {
+          const label = state.labels[key];
+          return (
+            label && (
+              <div
+                key={key}
+                ref={(element) => {
+                  labelElements.current[key] = element;
+                }}
+                className={`pointer-events-none absolute rounded-md border border-current/20 bg-background px-2.5 py-1.5 text-xs whitespace-nowrap ${LABEL_CORNERS[key]}`}
+              >
+                <p className="text-sm font-semibold">{label.title}</p>
+                <p className="opacity-70">{label.note}</p>
+              </div>
+            )
+          );
+        })}
+        </div>
       {flowing && (
         <button
           type="button"
           onClick={() => setMoving(!moving)}
-          className="absolute right-0 bottom-0 rounded-md border border-current/25 bg-background px-3 py-1.5 text-sm"
+          className="mt-3 rounded-md border border-current/25 bg-background px-3 py-1.5 text-sm"
         >
           {moving ? "Hentikan aliran" : "Jalankan aliran"}
         </button>
@@ -210,6 +265,38 @@ function Outline({ size, position, color }: { size: [number, number, number]; po
       <lineBasicMaterial color={color} />
     </lineSegments>
   );
+}
+
+const LABEL_KEYS = ["flow", "battery", "health"] as const;
+
+/** Label ditaruh di pinggir supaya tidak menutupi baterainya. */
+const LABEL_CORNERS = { flow: "top-0 left-0", battery: "bottom-0 left-0", health: "right-0 bottom-0" };
+
+/** Titik di laptop yang ditunjuk tiap label. */
+const LABEL_POINTS = {
+  flow: new Vector3(-9, 1, 0),
+  battery: new Vector3(-9, 0.9, 8.5),
+  health: new Vector3(12.4, 0.9, 8),
+};
+
+/** Saat mengisi, listriknya lewat sisi kiri dari charger. */
+const CHARGING_POINT = new Vector3(-14, 0.9, -3);
+
+type PointTo = (key: keyof LaptopLabels, x: number, y: number) => void;
+
+/** Menghitung letak tiap titik di layar, juga saat laptop diputar. */
+function LabelTracker({ charging, onMove }: { charging: boolean; onMove: PointTo }) {
+  useFrame(({ camera, size }) => {
+    // Tanpa ini, letaknya dihitung dari posisi kamera di gambar sebelumnya.
+    camera.updateMatrixWorld();
+    for (const key of LABEL_KEYS) {
+      const target = key === "flow" && charging ? CHARGING_POINT : LABEL_POINTS[key];
+      const point = target.clone().project(camera);
+      onMove(key, ((point.x + 1) / 2) * size.width, ((1 - point.y) / 2) * size.height);
+    }
+  });
+
+  return null;
 }
 
 /** Memutar dengan menyeret. Zoom dan geser dimatikan supaya halaman tetap bisa digulir. */
