@@ -26,7 +26,12 @@ describe("buildLiveSnapshot", () => {
 
   it("menandai angka yang sudah basi", () => {
     expect(buildLiveSnapshot([row("04:00:00", 3500)], at("04:10:00")).stale).toBe(true);
-    expect(buildLiveSnapshot([], at("04:10:00"))).toEqual({ readings: [], stale: true, predictions: [] });
+    expect(buildLiveSnapshot([], at("04:10:00"))).toEqual({
+      readings: [],
+      stale: true,
+      predictions: [],
+      scoreBoard: { moments: 0, scores: [] },
+    });
   });
 
   it("tidak menebak dari angka yang basi", () => {

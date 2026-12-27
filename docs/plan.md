@@ -44,6 +44,13 @@ laptop -> pencatat (1x per menit) -> database -> model -> website
 - Tebakan tidak disimpan. Karena catatannya lengkap, model bisa diputar ulang dari jam berapa pun di masa lalu,
   jadi model baru pun bisa langsung dinilai dengan data lama.
 
+## Cara menilai model
+- Model diputar ulang dari setiap saat di masa lalu, hanya dengan catatan sampai saat itu.
+- Dinilai kalau satu jam berikutnya penuh memakai baterai. Yang terpotong tidur atau charger dilewati.
+- Selalu ada pembanding "isinya tidak berubah". Pemakaian santai hanya sekitar 6,5 poin per jam,
+  jadi target 5 poin saja belum membuktikan modelnya bagus. Ia juga harus jauh mengalahkan pembanding.
+- Saat yang dinilai berjarak semenit dan saling tumpang tindih, jadi 60 saat bukan 60 bukti terpisah.
+
 ## Bagian
 | Bagian   | Letak                 | Tugas                                             |
 | -------- | --------------------- | ------------------------------------------------- |

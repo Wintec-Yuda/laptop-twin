@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useState } from "react";
 import type { LivePrediction, LiveReading, LiveSnapshot } from "@/modules/live/live-snapshot";
+import type { ScoreBoard } from "@/modules/model/score-models";
 
 // Catatan baru datang tiap 60 detik, jadi bertanya tiap 10 detik sudah terasa langsung.
 const ASK_EVERY_MS = 10_000;
@@ -75,6 +76,8 @@ export function LiveBattery() {
 
       {!snapshot.stale && <Predictions predictions={snapshot.predictions} pluggedIn={latest.pluggedIn} />}
 
+      <Scores board={snapshot.scoreBoard} />
+
       <h2 className="mt-12 font-medium">Catatan terakhir</h2>
       <table className="mt-3 w-full text-sm tabular-nums">
         <thead className="text-left opacity-70">
@@ -140,6 +143,45 @@ function Predictions({ predictions, pluggedIn }: { predictions: LivePrediction[]
   );
 }
 
+function Scores({ board }: { board: ScoreBoard }) {
+  return (
+    <section>
+      <h2 className="mt-12 font-medium">Seberapa meleset tebakannya</h2>
+      {board.moments === 0 ? (
+        <p className="mt-3 text-sm opacity-70">
+          Belum bisa dinilai. Butuh sekitar satu jam lebih memakai baterai tanpa dicas dan tanpa tidur.
+        </p>
+      ) : (
+        <>
+          <p className="mt-3 text-sm opacity-70">
+            Diputar ulang dari {number(board.moments)} saat dalam 24 jam terakhir. Angkanya dalam poin persen.
+          </p>
+          <table className="mt-3 w-full text-sm tabular-nums">
+            <thead className="text-left opacity-70">
+              <tr>
+                <th className="py-2 font-normal">Model</th>
+                <th className="py-2 text-right font-normal">Rata-rata</th>
+                <th className="py-2 text-right font-normal">Terburuk</th>
+                <th className="py-2 text-right font-normal">Condong</th>
+              </tr>
+            </thead>
+            <tbody>
+              {board.scores.map((score) => (
+                <tr key={score.name} className="border-t border-current/15">
+                  <td className="py-2">{score.name}</td>
+                  <td className="py-2 text-right">{points(score.averageMiss)}</td>
+                  <td className="py-2 text-right">{points(score.worstMiss)}</td>
+                  <td className="py-2 text-right">{lean(score.bias)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+    </section>
+  );
+}
+
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div>
@@ -165,6 +207,16 @@ function describe(reading: LiveReading): string {
 
 function current(ma: number): string {
   return `${ma > 0 ? "+" : ma < 0 ? "−" : ""}${number(Math.abs(ma))} mA`;
+}
+
+function points(value: number): string {
+  return value.toFixed(1).replace(".", ",");
+}
+
+/** Selisih kecil dianggap seimbang, karena isi baterai sendiri cuma perkiraan. */
+function lean(bias: number): string {
+  if (Math.abs(bias) < 0.3) return "seimbang";
+  return `${points(Math.abs(bias))} ${bias > 0 ? "terlalu optimis" : "terlalu pesimis"}`;
 }
 
 function percent(value: number): string {

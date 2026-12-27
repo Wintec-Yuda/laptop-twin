@@ -1,6 +1,7 @@
 import { findGaps, type Gap } from "../history/find-gaps.ts";
 import type { HistoryRow } from "../history/history.ts";
 import { predictCharge } from "../model/predict-charge.ts";
+import { scoreModels, type ScoreBoard } from "../model/score-models.ts";
 
 /** Pencatat dianggap berhenti kalau catatan terakhir lebih tua dari ini. */
 const STALE_AFTER_MS = 150_000;
@@ -37,6 +38,8 @@ export type LiveSnapshot = {
   stale: boolean;
   /** Kosong kalau model tidak punya dasar untuk menebak. */
   predictions: LivePrediction[];
+  /** Nilai setiap model terhadap yang benar-benar terjadi. */
+  scoreBoard: ScoreBoard;
 };
 
 /** Menyiapkan catatan untuk ditampilkan. Fungsi murni: jamnya diberi dari luar supaya bisa dites. */
@@ -49,6 +52,7 @@ export function buildLiveSnapshot(rows: HistoryRow[], now: Date, limit = 10): Li
   return {
     stale,
     predictions: stale ? [] : predictAll(rows, latest.fullMah),
+    scoreBoard: scoreModels(rows),
     readings: rows
       .slice(-limit)
       .reverse()

@@ -5,7 +5,7 @@ Proyek belajar. Pemiliknya ingin paham, bukan sekadar jadi.
 ## Perintah
 - Jalankan: npm run dev (http://127.0.0.1:3900)
 - Baca baterai sekali: npm run battery
-- Catat terus: npm run record (hentikan dengan Ctrl+C)
+- Catat terus: npm run record (hentikan dengan Ctrl+C). Memakai port 3910 supaya tidak jalan ganda
 - Lihat catatan dan jedanya: npm run history
 - Cek sebelum bilang selesai: npm run lint && npm run typecheck && npm test
 
