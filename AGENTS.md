@@ -4,6 +4,7 @@ Proyek belajar. Pemiliknya ingin paham, bukan sekadar jadi.
 
 ## Perintah
 - Jalankan: npm run dev (http://127.0.0.1:3900)
+- Baca baterai sekali: npm run battery
 - Cek sebelum bilang selesai: npm run lint && npm run typecheck && npm test
 
 ## Cara kerja

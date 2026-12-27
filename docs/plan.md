@@ -22,6 +22,13 @@ laptop -> pencatat (1x per menit) -> database -> model -> website
 - Kapasitas penuh 3.502 mAh, saat baru 4.382 mAh.
 - Arus (Amperage) minus saat baterai dipakai. Di sebagian alat, angka minus muncul sebagai angka raksasa.
 - Suhu tidak ditemukan di data baterai.
+- Isi baterai dalam mAh adalah perkiraan, bukan ukuran pasti. Saat dipakai pun bisa naik sedikit:
+  3.151 lalu 3.157 mAh semenit kemudian, dan kapasitas penuhnya ikut berubah 3.494 ke 3.503.
+  Satu angka tidak cukup untuk menilai arah, perlu beberapa menit.
+- Angka pertama sesudah laptop bangun belum bisa dipercaya: arusnya 0 mA padahal baterai dipakai.
+  Semenit kemudian baru benar (-506 mA). Pencatat tetap menyimpannya, tapi model harus melewatinya.
+- Saat tidur, laptop bangun sendiri beberapa detik, kira-kira tiap 11 sampai 17 menit. Jadi satu malam tidur
+  bisa berisi beberapa catatan yang berjauhan, bukan satu jeda panjang.
 
 ## Bagian
 | Bagian   | Letak                 | Tugas                                             |
@@ -34,7 +41,7 @@ laptop -> pencatat (1x per menit) -> database -> model -> website
 
 ## Setup
 - [x] 1. Rencana dan kerangka. Selesai kalau: halaman pertama terbuka.
-- [ ] 2. Pembaca. Selesai kalau: angkanya cocok dengan macOS.
+- [x] 2. Pembaca. Selesai kalau: angkanya cocok dengan macOS.
 - [ ] 3. Pencatat dan database. Selesai kalau: ada baris baru tiap menit, dan waktu tidur tercatat sebagai jeda.
 - [ ] 4. Halaman live. Selesai kalau: angkanya berubah sendiri saat charger dicabut.
 
