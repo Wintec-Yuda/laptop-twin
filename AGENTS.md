@@ -1,3 +1,22 @@
+# Laptop Twin
+
+Proyek belajar. Pemiliknya ingin paham, bukan sekadar jadi.
+
+## Perintah
+- Jalankan: npm run dev (http://127.0.0.1:3900)
+- Cek sebelum bilang selesai: npm run lint && npm run typecheck && npm test
+
+## Cara kerja
+- Satu langkah kecil di docs/plan.md, dijelaskan dulu, lalu dikerjakan, lalu dicoba pemilik. Baru lanjut.
+- Jangan menambah paket tanpa bertanya.
+- Data yang tidak ada ditulis sebagai jeda. Jangan dikarang atau disambung.
+
+## Keputusan
+- Hanya membaca laptop, tidak pernah mengaturnya.
+- Server hanya menerima dari 127.0.0.1.
+- Model menghitung dengan mAh, bukan persen yang tampil.
+- Kode berbahasa Inggris. Komentar, teks layar, dan dokumen berbahasa Indonesia.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

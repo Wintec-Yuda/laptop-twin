@@ -1,0 +1,51 @@
+# Laptop Twin: rencana satu halaman
+
+Tujuan: belajar digital twin dengan benda asli, yaitu baterai laptop sendiri.
+Berhasil jika: tebakan sisa baterai 1 jam ke depan meleset paling banyak 5 poin persen, dibuktikan dengan data yang tercatat.
+Batasan: gratis, satu laptop (MacBook Air M1), satu pengguna, data tidak keluar dari laptop.
+Hanya membaca. Kembaran ini tidak pernah mengatur laptop.
+
+## Istilah
+- Benda asli: baterai laptop.
+- Keadaan: angka yang menggambarkan baterai pada satu waktu (isi, arus, dicas atau tidak).
+- Model: rumus yang menebak keadaan berikutnya dari keadaan sekarang.
+- Kalibrasi: memperbaiki model dari selisih tebakan dan kenyataan.
+- Skenario: menjalankan model dengan kondisi yang diandaikan.
+
+## Alur
+laptop -> pencatat (1x per menit) -> database -> model -> website
+
+## Fakta yang sudah diukur (27 Desember 2026)
+- Angka baterai dari macOS berubah tiap 60 detik. Mencatat lebih sering tidak menambah informasi.
+- Persen yang tampil bukan persen mentah: tertulis 97%, padahal 3.211 dari 3.502 mAh (92%).
+  Model memakai mAh. Persen hanya untuk ditampilkan.
+- Kapasitas penuh 3.502 mAh, saat baru 4.382 mAh.
+- Arus (Amperage) minus saat baterai dipakai. Di sebagian alat, angka minus muncul sebagai angka raksasa.
+- Suhu tidak ditemukan di data baterai.
+
+## Bagian
+| Bagian   | Letak                 | Tugas                                             |
+| -------- | --------------------- | ------------------------------------------------- |
+| Pembaca  | src/modules/battery   | membaca baterai sekali, mengubahnya jadi data rapi |
+| Pencatat | src/collector         | memanggil pembaca tiap menit, menyimpan            |
+| Database | src/modules/history   | satu-satunya yang menyentuh SQLite                 |
+| Model    | src/modules/model     | fungsi hitung murni, tanpa database dan tampilan   |
+| Website  | src/app               | menampilkan, bertanya berkala                      |
+
+## Setup
+- [x] 1. Rencana dan kerangka. Selesai kalau: halaman pertama terbuka.
+- [ ] 2. Pembaca. Selesai kalau: angkanya cocok dengan macOS.
+- [ ] 3. Pencatat dan database. Selesai kalau: ada baris baru tiap menit, dan waktu tidur tercatat sebagai jeda.
+- [ ] 4. Halaman live. Selesai kalau: angkanya berubah sendiri saat charger dicabut.
+
+## Sesudah setup
+5. Model menebak 1 jam ke depan.
+6. Grafik tebakan dan kenyataan, lalu kalibrasi.
+7. Skenario "kalau beban naik dua kali".
+8. Laptop 3D.
+
+## Belum sekarang
+Suhu, disk, peringatan otomatis, versi online.
+
+## Belum pasti
+- Apakah riwayat seminggu dari log macOS cukup rapi untuk dipakai? Isinya persen yang tampil, bukan mAh.
