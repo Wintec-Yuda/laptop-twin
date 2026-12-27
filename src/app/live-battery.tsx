@@ -1,11 +1,24 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { Fragment, useEffect, useState } from "react";
 import type { LivePrediction, LiveReading, LiveSnapshot } from "@/modules/live/live-snapshot";
+import { chargeAfter } from "@/modules/model/predict-charge";
+import { scenarioCurrent, type Scenario } from "@/modules/model/scenario";
 import type { ScoreBoard } from "@/modules/model/score-models";
 import { ForecastChart } from "./forecast-chart";
 import { percent } from "./format";
+import type { LaptopState } from "./laptop-scene";
 import { ScenarioPanel } from "./scenario-panel";
+
+// Three.js cukup besar dan hanya bisa jalan di browser, jadi dimuat terpisah sesudah angkanya tampil.
+const LaptopScene = dynamic(() => import("./laptop-scene"), {
+  ssr: false,
+  loading: () => <div className="mt-6 h-72 sm:h-96" />,
+});
+
+/** Arus di atas ini berarti laptop sedang aktif. Sama dengan batas di model. */
+const ACTIVE_FROM_MA = 100;
 
 // Catatan baru datang tiap 60 detik, jadi bertanya tiap 10 detik sudah terasa langsung.
 const ASK_EVERY_MS = 10_000;
@@ -13,6 +26,7 @@ const ASK_EVERY_MS = 10_000;
 export function LiveBattery() {
   const [snapshot, setSnapshot] = useState<LiveSnapshot | null>(null);
   const [failed, setFailed] = useState(false);
+  const [scenario, setScenario] = useState<Scenario | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -54,8 +68,25 @@ export function LiveBattery() {
     );
   }
 
+  const laptop = laptopState(latest, snapshot, scenario);
+
   return (
     <>
+      <LaptopScene state={laptop} />
+      <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm opacity-70">
+        <li>
+          <Dot color="#338ced" /> Isi sekarang
+        </li>
+        {laptop.nextPercent !== null && (
+          <li>
+            <Dot color="#e76624" /> Satu jam lagi{scenario && " menurut skenario"}
+          </li>
+        )}
+        <li>
+          <Dot color="#ffd166" /> Aliran listrik
+        </li>
+      </ul>
+
       {snapshot.stale && (
         <Notice>
           Tidak ada catatan baru sejak {clock(latest.measuredAt)}. Angka di bawah bukan keadaan sekarang.
@@ -79,7 +110,9 @@ export function LiveBattery() {
 
       {!snapshot.stale && <Predictions predictions={snapshot.predictions} pluggedIn={latest.pluggedIn} />}
 
-      {!snapshot.stale && <ScenarioPanel chargeMah={latest.chargeMah} usage={snapshot.usage} />}
+      {!snapshot.stale && (
+        <ScenarioPanel chargeMah={latest.chargeMah} usage={snapshot.usage} chosen={scenario} onChange={setScenario} />
+      )}
 
       <ForecastChart chart={snapshot.chart} />
       <Scores board={snapshot.scoreBoard} />
@@ -115,6 +148,33 @@ export function LiveBattery() {
       </table>
     </>
   );
+}
+
+/** Menerjemahkan catatan, atau skenario yang sedang dicoba, jadi keadaan laptop 3D. */
+function laptopState(latest: LiveReading, snapshot: LiveSnapshot, scenario: Scenario | null): LaptopState {
+  if (scenario && snapshot.usage && !snapshot.stale) {
+    const currentMa = -scenarioCurrent(snapshot.usage, scenario);
+    return {
+      chargePercent: latest.rawPercent,
+      nextPercent: (chargeAfter(latest.chargeMah, latest.fullMah, currentMa, 60) / latest.fullMah) * 100,
+      currentMa,
+      pluggedIn: false,
+      screenOn: scenario.activeMinutes > 0,
+    };
+  }
+
+  return {
+    chargePercent: latest.rawPercent,
+    nextPercent: snapshot.predictions[0]?.rawPercent ?? null,
+    // Angka basi tidak boleh terlihat bergerak seolah sedang terjadi.
+    currentMa: snapshot.stale ? 0 : latest.currentMa,
+    pluggedIn: latest.pluggedIn,
+    screenOn: !snapshot.stale && (latest.pluggedIn || Math.abs(latest.currentMa) >= ACTIVE_FROM_MA),
+  };
+}
+
+function Dot({ color }: { color: string }) {
+  return <span aria-hidden="true" className="mr-1 inline-block size-2.5 rounded-full" style={{ background: color }} />;
 }
 
 function Predictions({ predictions, pluggedIn }: { predictions: LivePrediction[]; pluggedIn: boolean }) {

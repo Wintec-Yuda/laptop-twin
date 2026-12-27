@@ -18,6 +18,7 @@ Proyek belajar. Pemiliknya ingin paham, bukan sekadar jadi.
 - Hanya membaca laptop, tidak pernah mengaturnya.
 - Server hanya menerima dari 127.0.0.1.
 - Halaman hanya membaca database, tidak pernah bertanya ke macOS. Yang bertanya cuma pencatat.
+- Laptop 3D (src/app/laptop-scene.tsx) hanya menerima data jadi. Hitungan tetap di src/modules/model.
 - Alamat data memanggil connection() dulu, supaya jawabannya tidak dibekukan saat build.
 - Model menghitung dengan mAh, bukan persen yang tampil.
 - Kode berbahasa Inggris. Komentar, teks layar, dan dokumen berbahasa Indonesia.

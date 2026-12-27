@@ -11,6 +11,7 @@ const STALE_AFTER_MS = 150_000;
 export type LiveReading = {
   measuredAt: string;
   chargeMah: number;
+  fullMah: number;
   /** Persen dari hitungan mentah, bukan yang tampil di menu bar. */
   rawPercent: number;
   shownPercent: number;
@@ -68,6 +69,7 @@ export function buildLiveSnapshot(rows: HistoryRow[], now: Date, limit = 10): Li
         return {
           measuredAt: row.measuredAt.toISOString(),
           chargeMah: row.chargeMah,
+          fullMah: row.fullMah,
           rawPercent: (row.chargeMah / row.fullMah) * 100,
           shownPercent: row.shownPercent,
           currentMa: row.currentMa,

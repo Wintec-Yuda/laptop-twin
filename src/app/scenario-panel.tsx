@@ -1,14 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { hoursUntilEmpty, scenarioCurrent } from "@/modules/model/scenario";
+import { hoursUntilEmpty, scenarioCurrent, usualScenario, type Scenario } from "@/modules/model/scenario";
 import type { UsageLevels } from "@/modules/model/usage-levels";
 
-export function ScenarioPanel({ chargeMah, usage }: { chargeMah: number; usage: UsageLevels | null }) {
-  // Null berarti belum digeser, jadi mengikuti kebiasaan yang tercatat.
-  const [chosenMinutes, setChosenMinutes] = useState<number | null>(null);
-  const [load, setLoad] = useState(1);
+type ScenarioPanelProps = {
+  chargeMah: number;
+  usage: UsageLevels | null;
+  /** Null berarti belum digeser, jadi mengikuti kebiasaan yang tercatat. */
+  chosen: Scenario | null;
+  onChange: (scenario: Scenario | null) => void;
+};
 
+export function ScenarioPanel({ chargeMah, usage, chosen, onChange }: ScenarioPanelProps) {
   if (!usage) {
     return (
       <section>
@@ -20,9 +23,8 @@ export function ScenarioPanel({ chargeMah, usage }: { chargeMah: number; usage: 
     );
   }
 
-  const usual = { activeMinutes: Math.round(usage.activeShare * 60), load: 1 };
-  const scenario = { activeMinutes: chosenMinutes ?? usual.activeMinutes, load };
-  const changed = scenario.activeMinutes !== usual.activeMinutes || scenario.load !== usual.load;
+  const usual = usualScenario(usage);
+  const scenario = chosen ?? usual;
   const hours = hoursUntilEmpty(chargeMah, usage, scenario);
 
   return (
@@ -41,16 +43,16 @@ export function ScenarioPanel({ chargeMah, usage }: { chargeMah: number; usage: 
           min={0}
           max={60}
           step={1}
-          onChange={setChosenMinutes}
+          onChange={(activeMinutes) => onChange({ ...scenario, activeMinutes })}
         />
         <Slider
           label="Beban saat aktif"
-          value={load}
-          shown={`${load.toLocaleString("id-ID")} kali`}
+          value={scenario.load}
+          shown={`${scenario.load.toLocaleString("id-ID")} kali`}
           min={0.5}
           max={4}
           step={0.5}
-          onChange={setLoad}
+          onChange={(load) => onChange({ ...scenario, load })}
         />
       </div>
 
@@ -58,7 +60,7 @@ export function ScenarioPanel({ chargeMah, usage }: { chargeMah: number; usage: 
         <p className="text-2xl font-semibold">Tahan sekitar {duration(hours)}</p>
         <p className="mt-1 text-sm opacity-70">
           Rata-rata {Math.round(scenarioCurrent(usage, scenario))} mA.{" "}
-          {changed
+          {chosen
             ? `Dengan kebiasaan yang tercatat: ${duration(hoursUntilEmpty(chargeMah, usage, usual))}.`
             : "Ini kebiasaan yang tercatat dalam 24 jam terakhir."}
         </p>
@@ -67,14 +69,11 @@ export function ScenarioPanel({ chargeMah, usage }: { chargeMah: number; usage: 
         <p className="opacity-70">
           Dihitung dari isi sekarang sampai 0%, dengan laptop tetap menyala. Kenyataannya laptop mati sedikit lebih awal.
         </p>
-        {changed && (
+        {chosen && (
           <button
             type="button"
             className="shrink-0 underline underline-offset-4"
-            onClick={() => {
-              setChosenMinutes(null);
-              setLoad(1);
-            }}
+            onClick={() => onChange(null)}
           >
             Kembalikan
           </button>

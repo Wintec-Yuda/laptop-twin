@@ -7,6 +7,11 @@ export type Scenario = {
   load: number;
 };
 
+/** Kebiasaan yang tercatat, ditulis sebagai skenario. */
+export function usualScenario(levels: UsageLevels): Scenario {
+  return { activeMinutes: Math.round(levels.activeShare * 60), load: 1 };
+}
+
 /** Arus rata-rata dari campuran waktu aktif dan menganggur, dalam mA. */
 export function scenarioCurrent(levels: UsageLevels, { activeMinutes, load }: Scenario): number {
   const active = activeMinutes / 60;

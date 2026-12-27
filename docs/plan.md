@@ -87,7 +87,8 @@ laptop -> pencatat (1x per menit) -> database -> model -> website
 6. Grafik tebakan dan kenyataan (selesai), lalu model versi 2 yang mengenal keadaan menganggur dan aktif.
    Menunggu data saat laptop dipakai biasa. Versi 2 harus mengalahkan versi 1 dan "tidak berubah" pada data yang sama.
 7. Skenario "bagaimana kalau". (Selesai, dikerjakan sebelum model versi 2 sambil menunggu data.)
-8. Laptop 3D.
+8. Laptop 3D. (Selesai.) Dibuat dari kode, hanya menggambar data jadi, tidak menghitung soal baterai.
+   Digambar 24 kali per detik dan berhenti saat tidak terlihat, karena ia memakai baterai yang sedang diukur.
 
 ## Belum sekarang
 Suhu, disk, peringatan otomatis, versi online.
