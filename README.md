@@ -8,6 +8,7 @@ Demo: https://wintec-yuda.github.io/laptop-twin (memutar rekaman asli, bukan dat
 ## Yang bisa dicoba di demo
 - Geser garis waktu, laptopnya kembali ke saat itu. Tebakannya pun hanya memakai catatan sampai saat itu.
 - Klik baterai, papan utama, atau layar untuk mendekat. Tombol Bongkar memisahkan lapisannya.
+- Tekan "Pakai laptopku" di Chrome atau Edge, laptop 3D-nya mengikuti bateraimu sendiri. Datanya tidak dikirim ke mana pun.
 - Ubah "Bagaimana kalau", misalnya beban 4 kali, lalu lihat arus dan sisa waktunya berubah.
 
 ## Cara kerja

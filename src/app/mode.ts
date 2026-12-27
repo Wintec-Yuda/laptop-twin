@@ -1,2 +1,2 @@
-/** true di versi yang dipajang: memutar rekaman, tidak membaca laptop siapa pun. */
+/** true di versi yang dipajang: memutar rekaman, dan bisa membaca baterai pengunjung lewat browsernya sendiri. */
 export const DEMO = process.env.NEXT_PUBLIC_DEMO === "1";

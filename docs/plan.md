@@ -76,6 +76,7 @@ laptop -> pencatat (1x per menit) -> database -> model -> website
 | Database | src/modules/history   | satu-satunya yang menyentuh SQLite                 |
 | Model    | src/modules/model     | fungsi hitung murni, tanpa database dan tampilan   |
 | Penyaji  | src/modules/live      | menyiapkan catatan untuk halaman                   |
+| Pengunjung | src/modules/visitor | menebak dari data baterai yang diberi browser      |
 | Website  | src/app               | menampilkan, bertanya berkala                      |
 
 ## Setup
@@ -95,6 +96,12 @@ laptop -> pencatat (1x per menit) -> database -> model -> website
 9. Demo untuk portfolio. Memutar rekaman 28 Desember, 04.37 sampai 06.16, tanpa server. Halaman dan modelnya sama
    dengan versi live, yang berbeda cuma asal catatannya.
    Tiap saat di garis waktu dihitung hanya dari catatan sampai saat itu, jadi memutar ulang tidak mengintip masa depan.
+
+10. Tombol "Pakai laptopku" di demo. Laptop 3D mengikuti baterai pengunjung, dibaca di browsernya sendiri dan tidak dikirim.
+   Browser hanya memberi persen, status charger, dan kadang perkiraan sisa waktu dari sistem. Arus, watt, dan kapasitas
+   tidak ada, jadi tidak ditampilkan. Safari dan Firefox tidak memberi apa pun.
+   Persennya berubah per 1, jadi tebakan sendiri dihitung dari jarak antar penurunan, sesudah turun dua kali.
+   Sebelum itu dipakai perkiraan sistem kalau ada, dan ditulis asalnya. Belum dinilai dengan kenyataan.
 
 ## Belum sekarang
 Suhu, disk, peringatan otomatis, data langsung di internet.

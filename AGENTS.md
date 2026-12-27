@@ -20,7 +20,8 @@ Proyek belajar. Pemiliknya ingin paham, bukan sekadar jadi.
 - Hanya membaca laptop, tidak pernah mengaturnya.
 - Server hanya menerima dari 127.0.0.1.
 - Halaman hanya membaca database, tidak pernah bertanya ke macOS. Yang bertanya cuma pencatat.
-- Berkas berakhiran .live.ts hanya ada di versi live. Demo tidak punya server dan tidak membaca laptop.
+- Berkas berakhiran .live.ts hanya ada di versi live. Demo tidak punya server. Demo hanya membaca baterai
+  pengunjung kalau tombolnya ditekan, di browsernya sendiri, dan tidak pernah mengirimnya.
 - Laptop 3D (src/app/scene) hanya menerima data jadi. Hitungan tetap di src/modules/model.
 - Alamat data memanggil connection() dulu, supaya jawabannya tidak dibekukan saat build.
 - Model menghitung dengan mAh, bukan persen yang tampil.

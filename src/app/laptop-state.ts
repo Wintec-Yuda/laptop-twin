@@ -3,6 +3,7 @@ import { toShownPercent } from "@/modules/live/shown-percent";
 import { chargeAfter } from "@/modules/model/predict-charge";
 import { hoursUntilEmpty, scenarioCurrent, type Scenario } from "@/modules/model/scenario";
 import type { UsageLevels } from "@/modules/model/usage-levels";
+import type { VisitorForecast, VisitorReading } from "@/modules/visitor/visitor-battery";
 import { duration, number, watts } from "./format";
 import type { LaptopState } from "./scene/laptop-scene";
 
@@ -51,6 +52,25 @@ export function laptopStateOf({ reading, stale }: Moment, outlook: Outlook, scen
     readingKey: reading.measuredAt,
     flowLabel: currentMa === 0 ? null : `${currentMa > 0 ? "Masuk" : "Keluar"} ${watts(currentMa, reading.voltageMv)}`,
     batteryLabel: hoursLeft === null ? `Isi ${number(reading.chargeMah)} mAh` : `Tahan sekitar ${duration(hoursLeft)}`,
+  };
+}
+
+/** Besarnya tidak diketahui dari browser. Angka ini hanya membuat alirannya terlihat dan searah. */
+const VISITOR_FLOW_MA = 250;
+
+/** Keadaan laptop pengunjung. Yang tidak diberi browser tidak diisi angka. */
+export function visitorStateOf({ at, percent, pluggedIn }: VisitorReading, forecast: VisitorForecast | null): LaptopState {
+  const full = pluggedIn && percent === 100;
+  return {
+    chargePercent: percent,
+    nextPercent: forecast?.nextPercent ?? null,
+    currentMa: full ? 0 : pluggedIn ? VISITOR_FLOW_MA : -VISITOR_FLOW_MA,
+    pluggedIn,
+    screenOn: true,
+    status: statusOf(pluggedIn, false),
+    readingKey: String(at),
+    flowLabel: full ? null : pluggedIn ? "Dari charger" : "Dari baterai",
+    batteryLabel: forecast ? `Tahan sekitar ${duration(forecast.hoursLeft)}` : `Isi ${percent}%`,
   };
 }
 
