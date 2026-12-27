@@ -59,6 +59,12 @@ laptop -> pencatat (1x per menit) -> database -> model -> website
   Rata-ratanya jatuh di tengah, di angka yang jarang terjadi.
 - Belum dikalibrasi. Mengalikan dengan angka koreksi dari satu kejadian hanya akan cocok untuk kejadian itu.
 
+## Skenario "bagaimana kalau"
+- Arus = bagian waktu aktif x arus aktif x beban + sisanya x arus menganggur.
+- Dua keadaan diukur dari catatan, dipisah di 100 mA. Di 72 catatan pertama tidak ada arus antara 58 dan 135 mA.
+- Dicocokkan 28 Desember, 1,2 jam: hitungan 138 mAh, tercatat 160. Jadi sekitar 14% terlalu optimis.
+  Belum dikoreksi, karena baru satu kejadian.
+
 ## Bagian
 | Bagian   | Letak                 | Tugas                                             |
 | -------- | --------------------- | ------------------------------------------------- |
@@ -80,7 +86,7 @@ laptop -> pencatat (1x per menit) -> database -> model -> website
 5. Model menebak 1 jam ke depan. (Selesai, belum dinilai.)
 6. Grafik tebakan dan kenyataan (selesai), lalu model versi 2 yang mengenal keadaan menganggur dan aktif.
    Menunggu data saat laptop dipakai biasa. Versi 2 harus mengalahkan versi 1 dan "tidak berubah" pada data yang sama.
-7. Skenario "kalau beban naik dua kali".
+7. Skenario "bagaimana kalau". (Selesai, dikerjakan sebelum model versi 2 sambil menunggu data.)
 8. Laptop 3D.
 
 ## Belum sekarang

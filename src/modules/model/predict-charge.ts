@@ -46,7 +46,7 @@ export function predictCharge(rows: HistoryRow[], windowMinutes: number, aheadMi
  * Catatan pertama sesudah jeda atau sesudah charger berubah belum bisa dipercaya:
  * pernah tercatat 0 mA saat baru bangun, dan +609 mA saat charger sudah lepas.
  */
-function settledOnBattery(rows: HistoryRow[]): HistoryRow[] {
+export function settledOnBattery(rows: HistoryRow[]): HistoryRow[] {
   return rows.filter((row, index) => {
     const before = rows[index - 1];
     return before && !before.pluggedIn && !row.pluggedIn && !isGap(before, row);

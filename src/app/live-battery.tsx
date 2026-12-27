@@ -5,6 +5,7 @@ import type { LivePrediction, LiveReading, LiveSnapshot } from "@/modules/live/l
 import type { ScoreBoard } from "@/modules/model/score-models";
 import { ForecastChart } from "./forecast-chart";
 import { percent } from "./format";
+import { ScenarioPanel } from "./scenario-panel";
 
 // Catatan baru datang tiap 60 detik, jadi bertanya tiap 10 detik sudah terasa langsung.
 const ASK_EVERY_MS = 10_000;
@@ -77,6 +78,8 @@ export function LiveBattery() {
       </section>
 
       {!snapshot.stale && <Predictions predictions={snapshot.predictions} pluggedIn={latest.pluggedIn} />}
+
+      {!snapshot.stale && <ScenarioPanel chargeMah={latest.chargeMah} usage={snapshot.usage} />}
 
       <ForecastChart chart={snapshot.chart} />
       <Scores board={snapshot.scoreBoard} />
