@@ -3,11 +3,12 @@
 import dynamic from "next/dynamic";
 import { Fragment, useEffect, useState } from "react";
 import type { LivePrediction, LiveReading, LiveSnapshot } from "@/modules/live/live-snapshot";
+import { toShownPercent } from "@/modules/live/shown-percent";
 import { chargeAfter } from "@/modules/model/predict-charge";
 import { hoursUntilEmpty, scenarioCurrent, type Scenario } from "@/modules/model/scenario";
 import type { ScoreBoard } from "@/modules/model/score-models";
 import { ForecastChart } from "./forecast-chart";
-import { duration, number, percent, watts } from "./format";
+import { duration, number, percent, watts, wholePercent } from "./format";
 import type { LaptopLabels, LaptopState } from "./laptop-scene";
 import { ScenarioPanel } from "./scenario-panel";
 
@@ -96,10 +97,10 @@ export function LiveBattery() {
 
       <section aria-label="Keadaan baterai" className={snapshot.stale ? "opacity-50" : undefined}>
         <p className="mt-10 text-6xl font-semibold tracking-tight tabular-nums">
-          {percent(latest.rawPercent)}
+          {latest.shownPercent}%
         </p>
         <p className="mt-2 opacity-70">
-          {describe(latest)} Menu bar menampilkan {latest.shownPercent}%.
+          {describe(latest)} Sama dengan menu bar. Hitungan mentahnya {percent(latest.rawPercent)}.
         </p>
         <dl className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 border-y border-current/15 py-4">
           <Fact label="Isi" value={`${number(latest.chargeMah)} mAh`} />
@@ -111,13 +112,16 @@ export function LiveBattery() {
         </dl>
       </section>
 
-      {!snapshot.stale && <Predictions predictions={snapshot.predictions} pluggedIn={latest.pluggedIn} />}
+      {!snapshot.stale && <Predictions predictions={snapshot.predictions} latest={latest} />}
 
       {!snapshot.stale && (
         <ScenarioPanel chargeMah={latest.chargeMah} usage={snapshot.usage} chosen={scenario} onChange={setScenario} />
       )}
 
       <ForecastChart chart={snapshot.chart} />
+      <p className="mt-3 text-sm opacity-70">
+        Grafik dan nilai di bawah memakai hitungan mentah, jadi angkanya sedikit lebih rendah dari menu bar.
+      </p>
       <Scores board={snapshot.scoreBoard} />
 
       <h2 className="mt-12 font-medium">Catatan terakhir</h2>
@@ -158,8 +162,11 @@ function laptopState(latest: LiveReading, snapshot: LiveSnapshot, scenario: Scen
   if (scenario && snapshot.usage && !snapshot.stale) {
     const currentMa = -scenarioCurrent(snapshot.usage, scenario);
     return {
-      chargePercent: latest.rawPercent,
-      nextPercent: (chargeAfter(latest.chargeMah, latest.fullMah, currentMa, 60) / latest.fullMah) * 100,
+      chargePercent: latest.shownPercent,
+      nextPercent: toShownPercent(
+        (chargeAfter(latest.chargeMah, latest.fullMah, currentMa, 60) / latest.fullMah) * 100,
+        latest,
+      ),
       currentMa,
       pluggedIn: false,
       screenOn: scenario.activeMinutes > 0,
@@ -171,8 +178,8 @@ function laptopState(latest: LiveReading, snapshot: LiveSnapshot, scenario: Scen
   const hoursLeft = prediction && prediction.averageMa < 0 ? latest.chargeMah / -prediction.averageMa : null;
 
   return {
-    chargePercent: latest.rawPercent,
-    nextPercent: prediction?.rawPercent ?? null,
+    chargePercent: latest.shownPercent,
+    nextPercent: prediction ? toShownPercent(prediction.rawPercent, latest) : null,
     // Angka basi tidak boleh terlihat bergerak seolah sedang terjadi.
     currentMa: snapshot.stale ? 0 : latest.currentMa,
     pluggedIn: latest.pluggedIn,
@@ -203,13 +210,13 @@ function Dot({ color }: { color: string }) {
   return <span aria-hidden="true" className="mr-1 inline-block size-2.5 rounded-full" style={{ background: color }} />;
 }
 
-function Predictions({ predictions, pluggedIn }: { predictions: LivePrediction[]; pluggedIn: boolean }) {
+function Predictions({ predictions, latest }: { predictions: LivePrediction[]; latest: LiveReading }) {
   return (
     <section>
       <h2 className="mt-12 font-medium">Tebakan satu jam lagi</h2>
       {predictions.length === 0 ? (
         <p className="mt-3 text-sm opacity-70">
-          {pluggedIn
+          {latest.pluggedIn
             ? "Model baru bisa menebak saat baterai dipakai. Cabut charger untuk melihatnya."
             : "Butuh beberapa menit catatan lagi sebelum bisa menebak."}
         </p>
@@ -224,7 +231,7 @@ function Predictions({ predictions, pluggedIn }: { predictions: LivePrediction[]
                 </p>
               </div>
               <div className="shrink-0 text-right tabular-nums">
-                <p className="text-2xl font-semibold">{percent(prediction.rawPercent)}</p>
+                <p className="text-2xl font-semibold">{wholePercent(toShownPercent(prediction.rawPercent, latest))}</p>
                 <p className="mt-1 text-sm opacity-70">pukul {clock(prediction.at)}</p>
               </div>
             </li>

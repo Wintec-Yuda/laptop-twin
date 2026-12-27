@@ -19,6 +19,8 @@ laptop -> pencatat (1x per menit) -> database -> model -> website
 - Angka baterai dari macOS berubah tiap 60 detik. Mencatat lebih sering tidak menambah informasi.
 - Persen yang tampil bukan persen mentah: tertulis 97%, padahal 3.211 dari 3.502 mAh (92%).
   Model memakai mAh. Persen hanya untuk ditampilkan.
+  Angka utama di halaman mengikuti menu bar. Grafik dan nilai memakai persen mentah, karena angka
+  menu bar pernah diam di 95% selama lebih dari satu jam padahal isinya turun 5 poin (28 Des).
 - Kapasitas penuh 3.502 mAh, saat baru 4.382 mAh.
 - Arus (Amperage) minus saat baterai dipakai. Di sebagian alat, angka minus muncul sebagai angka raksasa.
 - Suhu tidak ditemukan di data baterai.

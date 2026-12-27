@@ -2,6 +2,11 @@ export function percent(value: number): string {
   return `${value.toFixed(1).replace(".", ",")}%`;
 }
 
+/** Seperti di menu bar, tanpa koma. */
+export function wholePercent(value: number): string {
+  return `${Math.round(value)}%`;
+}
+
 export function hourMinute(at: number): string {
   return new Date(at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
 }

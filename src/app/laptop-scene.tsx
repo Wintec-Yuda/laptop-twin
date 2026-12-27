@@ -4,7 +4,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BoxGeometry, CanvasTexture, EdgesGeometry, SRGBColorSpace, Vector3, type Group } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { percent } from "./format";
+import { wholePercent } from "./format";
 
 /** Semua yang perlu diketahui laptop 3D. Ia hanya menggambar, tidak menghitung apa pun soal baterai. */
 export type LaptopState = {
@@ -350,11 +350,11 @@ function useScreenTexture({ chargePercent, nextPercent, screenOn }: LaptopState)
     pen.textAlign = "center";
     pen.fillStyle = screenOn ? "#ffffff" : "#6d747d";
     pen.font = "600 210px system-ui, sans-serif";
-    pen.fillText(percent(chargePercent), canvas.width / 2, 400);
+    pen.fillText(wholePercent(chargePercent), canvas.width / 2, 400);
     if (nextPercent !== null) {
       pen.font = "400 64px system-ui, sans-serif";
       pen.fillStyle = screenOn ? "#ffb48a" : "#6d747d";
-      pen.fillText(`satu jam lagi ${percent(nextPercent)}`, canvas.width / 2, 530);
+      pen.fillText(`satu jam lagi ${wholePercent(nextPercent)}`, canvas.width / 2, 530);
     }
     const result = new CanvasTexture(canvas);
     result.colorSpace = SRGBColorSpace;
@@ -386,6 +386,6 @@ function hasWebGl(): boolean {
 
 function describe({ chargePercent, nextPercent, currentMa, pluggedIn }: LaptopState): string {
   const flow = currentMa > 0 ? "sedang mengisi" : pluggedIn ? "charger terpasang" : "memakai baterai";
-  const next = nextPercent === null ? "" : `, satu jam lagi ${percent(nextPercent)}`;
-  return `Laptop 3D: baterai ${percent(chargePercent)}, ${flow}${next}.`;
+  const next = nextPercent === null ? "" : `, satu jam lagi ${wholePercent(nextPercent)}`;
+  return `Laptop 3D: baterai ${wholePercent(chargePercent)}, ${flow}${next}.`;
 }
