@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
-import type { LiveReading, LiveSnapshot } from "@/modules/live/live-snapshot";
+import type { LivePrediction, LiveReading, LiveSnapshot } from "@/modules/live/live-snapshot";
 
 // Catatan baru datang tiap 60 detik, jadi bertanya tiap 10 detik sudah terasa langsung.
 const ASK_EVERY_MS = 10_000;
@@ -61,7 +61,7 @@ export function LiveBattery() {
 
       <section aria-label="Keadaan baterai" className={snapshot.stale ? "opacity-50" : undefined}>
         <p className="mt-10 text-6xl font-semibold tracking-tight tabular-nums">
-          {latest.rawPercent.toFixed(1).replace(".", ",")}%
+          {percent(latest.rawPercent)}
         </p>
         <p className="mt-2 opacity-70">
           {describe(latest)} Menu bar menampilkan {latest.shownPercent}%.
@@ -72,6 +72,8 @@ export function LiveBattery() {
           <Fact label="Diukur" value={clock(latest.measuredAt)} />
         </dl>
       </section>
+
+      {!snapshot.stale && <Predictions predictions={snapshot.predictions} pluggedIn={latest.pluggedIn} />}
 
       <h2 className="mt-12 font-medium">Catatan terakhir</h2>
       <table className="mt-3 w-full text-sm tabular-nums">
@@ -106,6 +108,38 @@ export function LiveBattery() {
   );
 }
 
+function Predictions({ predictions, pluggedIn }: { predictions: LivePrediction[]; pluggedIn: boolean }) {
+  return (
+    <section>
+      <h2 className="mt-12 font-medium">Tebakan satu jam lagi</h2>
+      {predictions.length === 0 ? (
+        <p className="mt-3 text-sm opacity-70">
+          {pluggedIn
+            ? "Model baru bisa menebak saat baterai dipakai. Cabut charger untuk melihatnya."
+            : "Butuh beberapa menit catatan lagi sebelum bisa menebak."}
+        </p>
+      ) : (
+        <ul className="mt-3 divide-y divide-current/15 border-y border-current/15">
+          {predictions.map((prediction) => (
+            <li key={prediction.windowMinutes} className="flex items-baseline justify-between gap-6 py-4">
+              <div>
+                <p>Kalau pemakaian seperti {prediction.windowMinutes} menit terakhir</p>
+                <p className="mt-1 text-sm opacity-70">
+                  Rata-rata {current(Math.round(prediction.averageMa))} dari {prediction.readingsUsed} catatan
+                </p>
+              </div>
+              <div className="shrink-0 text-right tabular-nums">
+                <p className="text-2xl font-semibold">{percent(prediction.rawPercent)}</p>
+                <p className="mt-1 text-sm opacity-70">pukul {clock(prediction.at)}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div>
@@ -131,6 +165,10 @@ function describe(reading: LiveReading): string {
 
 function current(ma: number): string {
   return `${ma > 0 ? "+" : ma < 0 ? "−" : ""}${number(Math.abs(ma))} mA`;
+}
+
+function percent(value: number): string {
+  return `${value.toFixed(1).replace(".", ",")}%`;
 }
 
 function number(value: number): string {

@@ -26,7 +26,13 @@ describe("buildLiveSnapshot", () => {
 
   it("menandai angka yang sudah basi", () => {
     expect(buildLiveSnapshot([row("04:00:00", 3500)], at("04:10:00")).stale).toBe(true);
-    expect(buildLiveSnapshot([], at("04:10:00"))).toEqual({ readings: [], stale: true });
+    expect(buildLiveSnapshot([], at("04:10:00"))).toEqual({ readings: [], stale: true, predictions: [] });
+  });
+
+  it("tidak menebak dari angka yang basi", () => {
+    const rows = ["04:00:00", "04:01:00", "04:02:00", "04:03:00"].map((time) => row(time, 3000));
+    expect(buildLiveSnapshot(rows, at("04:03:10")).predictions).toHaveLength(2);
+    expect(buildLiveSnapshot(rows, at("04:30:00")).predictions).toEqual([]);
   });
 
   it("menaruh jeda di catatan sesudahnya, juga saat catatan sebelumnya tidak ikut tampil", () => {

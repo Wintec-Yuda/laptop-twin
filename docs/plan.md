@@ -35,6 +35,15 @@ laptop -> pencatat (1x per menit) -> database -> model -> website
 - Jeda dihitung dari catatan, tidak disimpan sebagai baris palsu.
 - Jeda disebut "laptop tidur" kalau pencatatnya sama sebelum dan sesudah, dan "pencatat mati" kalau berbeda.
 
+## Model versi 1
+- isi berikutnya = isi sekarang + arus x waktu, dengan arus rata-rata dari catatan belakangan ini.
+- Hanya untuk saat memakai baterai. Pengisian melambat saat hampir penuh, jadi butuh rumus lain.
+- Catatan pertama sesudah jeda atau sesudah charger berubah tidak dipakai.
+  Buktinya 28 Desember 04.46.16: charger sudah lepas, arus masih tertulis +609 mA.
+- Dua tebakan berjalan bersama, dari 5 dan 60 menit terakhir. Pemenangnya ditentukan data, bukan selera.
+- Tebakan tidak disimpan. Karena catatannya lengkap, model bisa diputar ulang dari jam berapa pun di masa lalu,
+  jadi model baru pun bisa langsung dinilai dengan data lama.
+
 ## Bagian
 | Bagian   | Letak                 | Tugas                                             |
 | -------- | --------------------- | ------------------------------------------------- |
@@ -53,7 +62,7 @@ laptop -> pencatat (1x per menit) -> database -> model -> website
 - [x] 4. Halaman live. Selesai kalau: angkanya berubah sendiri saat charger dicabut.
 
 ## Sesudah setup
-5. Model menebak 1 jam ke depan.
+5. Model menebak 1 jam ke depan. (Selesai, belum dinilai.)
 6. Grafik tebakan dan kenyataan, lalu kalibrasi.
 7. Skenario "kalau beban naik dua kali".
 8. Laptop 3D.

@@ -1,5 +1,6 @@
 import { findGaps, type Gap } from "../history/find-gaps.ts";
 import type { HistoryRow } from "../history/history.ts";
+import { predictCharge } from "../model/predict-charge.ts";
 
 /** Pencatat dianggap berhenti kalau catatan terakhir lebih tua dari ini. */
 const STALE_AFTER_MS = 150_000;
@@ -17,11 +18,25 @@ export type LiveReading = {
   gapBefore: { minutes: number; reason: Gap["reason"] } | null;
 };
 
+// Dua tebakan dengan anggapan berbeda, supaya nanti bisa dinilai mana yang lebih sering benar.
+const WINDOWS_MINUTES = [5, 60];
+
+export type LivePrediction = {
+  windowMinutes: number;
+  readingsUsed: number;
+  averageMa: number;
+  chargeMah: number;
+  rawPercent: number;
+  at: string;
+};
+
 export type LiveSnapshot = {
   /** Catatan terbaru di urutan pertama. */
   readings: LiveReading[];
   /** true kalau tidak ada catatan baru, jadi angkanya bukan keadaan sekarang. */
   stale: boolean;
+  /** Kosong kalau model tidak punya dasar untuk menebak. */
+  predictions: LivePrediction[];
 };
 
 /** Menyiapkan catatan untuk ditampilkan. Fungsi murni: jamnya diberi dari luar supaya bisa dites. */
@@ -29,8 +44,11 @@ export function buildLiveSnapshot(rows: HistoryRow[], now: Date, limit = 10): Li
   const gaps = new Map(findGaps(rows).map((gap) => [gap.to.getTime(), gap]));
   const latest = rows.at(-1);
 
+  const stale = !latest || now.getTime() - latest.measuredAt.getTime() > STALE_AFTER_MS;
+
   return {
-    stale: !latest || now.getTime() - latest.measuredAt.getTime() > STALE_AFTER_MS,
+    stale,
+    predictions: stale ? [] : predictAll(rows, latest.fullMah),
     readings: rows
       .slice(-limit)
       .reverse()
@@ -50,4 +68,14 @@ export function buildLiveSnapshot(rows: HistoryRow[], now: Date, limit = 10): Li
         };
       }),
   };
+}
+
+function predictAll(rows: HistoryRow[], fullMah: number): LivePrediction[] {
+  return WINDOWS_MINUTES.map((minutes) => predictCharge(rows, minutes))
+    .filter((prediction) => prediction !== null)
+    .map((prediction) => ({
+      ...prediction,
+      rawPercent: (prediction.chargeMah / fullMah) * 100,
+      at: prediction.at.toISOString(),
+    }));
 }
