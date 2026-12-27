@@ -2,7 +2,8 @@
 
 Tujuan: belajar digital twin dengan benda asli, yaitu baterai laptop sendiri.
 Berhasil jika: tebakan sisa baterai 1 jam ke depan meleset paling banyak 5 poin persen, dibuktikan dengan data yang tercatat.
-Batasan: gratis, satu laptop (MacBook Air M1), satu pengguna, data tidak keluar dari laptop.
+Batasan: gratis, satu laptop (MacBook Air M1), satu pengguna. Data tidak keluar dari laptop, kecuali potongan rekaman
+yang sengaja dipilih untuk demo.
 Hanya membaca. Kembaran ini tidak pernah mengatur laptop.
 
 ## Istilah
@@ -90,10 +91,13 @@ laptop -> pencatat (1x per menit) -> database -> model -> website
    Menunggu data saat laptop dipakai biasa. Versi 2 harus mengalahkan versi 1 dan "tidak berubah" pada data yang sama.
 7. Skenario "bagaimana kalau". (Selesai, dikerjakan sebelum model versi 2 sambil menunggu data.)
 8. Laptop 3D. (Selesai.) Dibuat dari kode, hanya menggambar data jadi, tidak menghitung soal baterai.
-   Digambar 24 kali per detik dan berhenti saat tidak terlihat, karena ia memakai baterai yang sedang diukur.
+   Versi live digambar 30 kali per detik dan berhenti saat tidak terlihat, karena ia memakai baterai yang sedang diukur.
+9. Demo untuk portfolio. Memutar rekaman 28 Desember, 04.37 sampai 06.16, tanpa server. Halaman dan modelnya sama
+   dengan versi live, yang berbeda cuma asal catatannya.
+   Tiap saat di garis waktu dihitung hanya dari catatan sampai saat itu, jadi memutar ulang tidak mengintip masa depan.
 
 ## Belum sekarang
-Suhu, disk, peringatan otomatis, versi online.
+Suhu, disk, peringatan otomatis, data langsung di internet.
 
 ## Belum pasti
 - Apakah riwayat seminggu dari log macOS cukup rapi untuk dipakai? Isinya persen yang tampil, bukan mAh.

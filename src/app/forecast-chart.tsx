@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { Forecast, ForecastChart as ChartData } from "@/modules/live/forecast-chart";
 import { hourMinute, percent } from "./format";
+import { useSeen, useWidth } from "./hooks/use-element";
 
 const HEIGHT = 280;
 const MARGIN = { top: 16, right: 52, bottom: 28, left: 44 };
@@ -13,6 +14,7 @@ export function ForecastChart({ chart }: { chart: ChartData }) {
   const [chosen, setChosen] = useState(5);
   const [hovered, setHovered] = useState<number | null>(null);
   const [frame, width] = useWidth();
+  const [drawing, seen] = useSeen();
 
   const windowMinutes = windows.includes(chosen) ? chosen : windows[0];
   const forecasts = chart.forecasts.filter((forecast) => forecast.windowMinutes === windowMinutes);
@@ -50,30 +52,30 @@ export function ForecastChart({ chart }: { chart: ChartData }) {
   }
 
   return (
-    <section className="chart">
-      <h2 className="mt-12 font-medium">Arah tebakan dan yang sungguh terjadi</h2>
-      <p className="mt-1 text-sm opacity-70">
-        Isi baterai dalam persen. Tiap garis putus-putus adalah tebakan untuk satu jam sesudahnya.
+    <div>
+      <p className="text-sm text-soft">
+        Tiap garis putus-putus adalah tebakan untuk satu jam sesudahnya. Persennya hitungan mentah, sedikit lebih rendah
+        dari yang ditampilkan menu bar.
       </p>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm">
         <ul className="flex gap-5">
           <li className="flex items-center gap-2">
-            <Key color="var(--series-recorded)" /> Tercatat
+            <Key color="var(--recorded)" /> Tercatat
           </li>
           {forecasts.length > 0 && (
             <li className="flex items-center gap-2">
-              <Key color="var(--series-forecast)" dashed /> Tebakan
+              <Key color="var(--forecast)" dashed /> Tebakan
             </li>
           )}
         </ul>
         {windows.length > 1 && (
           <label className="flex items-center gap-2">
-            <span className="opacity-70">Dasar tebakan</span>
+            <span className="text-soft">Dasar tebakan</span>
             <select
               value={windowMinutes}
               onChange={(event) => setChosen(Number(event.target.value))}
-              className="rounded-md border border-current/25 bg-background px-2 py-1"
+              className="rounded-md border border-line bg-panel px-2 py-1"
             >
               {windows.map((minutes) => (
                 <option key={minutes} value={minutes}>
@@ -85,116 +87,118 @@ export function ForecastChart({ chart }: { chart: ChartData }) {
         )}
       </div>
 
-      <div ref={frame} className="relative mt-3" style={{ height: HEIGHT }}>
-        {width > 0 && (
-          <svg
-            width={width}
-            height={HEIGHT}
-            role="img"
-            aria-label={`Isi baterai tercatat dan ${forecasts.length} garis tebakan. Angkanya ada di tabel di bawah grafik.`}
-            tabIndex={0}
-            className="touch-pan-y rounded-sm outline-offset-4"
-            onPointerMove={(event) => moveTo(event.clientX, event.currentTarget.getBoundingClientRect())}
-            onPointerLeave={() => setHovered(null)}
-            onFocus={() => setHovered((current) => current ?? points.length - 1)}
-            onBlur={() => setHovered(null)}
-            onKeyDown={(event) => {
-              const move = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
-              if (!move) return;
-              event.preventDefault();
-              setHovered(Math.min(Math.max((index ?? points.length - 1) + move, 0), points.length - 1));
-            }}
-          >
-            {yTicks.map((tick) => (
-              <g key={tick}>
-                <line x1={MARGIN.left} x2={width - MARGIN.right} y1={y(tick)} y2={y(tick)} stroke="var(--chart-grid)" />
-                <text x={MARGIN.left - 8} y={y(tick)} dy="0.32em" textAnchor="end" className="chart-text">
-                  {tick}%
+      <div ref={drawing} data-seen={seen} className="mt-3">
+        <div ref={frame} className="draw relative" style={{ height: HEIGHT }}>
+          {width > 0 && (
+            <svg
+              width={width}
+              height={HEIGHT}
+              role="img"
+              aria-label={`Isi baterai tercatat dan ${forecasts.length} garis tebakan. Angkanya ada di tabel di bawah grafik.`}
+              tabIndex={0}
+              className="touch-pan-y rounded-sm outline-offset-4"
+              onPointerMove={(event) => moveTo(event.clientX, event.currentTarget.getBoundingClientRect())}
+              onPointerLeave={() => setHovered(null)}
+              onFocus={() => setHovered((current) => current ?? points.length - 1)}
+              onBlur={() => setHovered(null)}
+              onKeyDown={(event) => {
+                const move = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+                if (!move) return;
+                event.preventDefault();
+                setHovered(Math.min(Math.max((index ?? points.length - 1) + move, 0), points.length - 1));
+              }}
+            >
+              {yTicks.map((tick) => (
+                <g key={tick}>
+                  <line x1={MARGIN.left} x2={width - MARGIN.right} y1={y(tick)} y2={y(tick)} stroke="var(--line)" />
+                  <text x={MARGIN.left - 8} y={y(tick)} dy="0.32em" textAnchor="end" className="chart-text">
+                    {tick}%
+                  </text>
+                </g>
+              ))}
+              {xTicks.map((tick) => (
+                <text key={tick} x={x(tick)} y={HEIGHT - 8} textAnchor="middle" className="chart-text">
+                  {hourMinute(tick)}
                 </text>
-              </g>
-            ))}
-            {xTicks.map((tick) => (
-              <text key={tick} x={x(tick)} y={HEIGHT - 8} textAnchor="middle" className="chart-text">
-                {hourMinute(tick)}
-              </text>
-            ))}
+              ))}
 
-            {active && (
-              <line x1={x(active.at)} x2={x(active.at)} y1={MARGIN.top} y2={HEIGHT - MARGIN.bottom} stroke="currentColor" strokeOpacity={0.4} />
-            )}
+              {active && (
+                <line x1={x(active.at)} x2={x(active.at)} y1={MARGIN.top} y2={HEIGHT - MARGIN.bottom} stroke="currentColor" strokeOpacity={0.4} />
+              )}
 
-            {forecasts.map((forecast) => (
-              <g key={forecast.from} opacity={activeForecast && activeForecast !== forecast ? 0.3 : 1}>
-                <line
-                  x1={x(forecast.from)}
-                  y1={y(forecast.fromPercent)}
-                  x2={x(forecast.to)}
-                  y2={y(forecast.toPercent)}
-                  stroke="var(--series-forecast)"
+              {forecasts.map((forecast) => (
+                <g key={forecast.from} opacity={activeForecast && activeForecast !== forecast ? 0.3 : 1}>
+                  <line
+                    x1={x(forecast.from)}
+                    y1={y(forecast.fromPercent)}
+                    x2={x(forecast.to)}
+                    y2={y(forecast.toPercent)}
+                    stroke="var(--forecast)"
+                    strokeWidth={2}
+                    strokeDasharray="5 5"
+                    strokeLinecap="round"
+                  />
+                  <circle cx={x(forecast.to)} cy={y(forecast.toPercent)} r={4} fill="var(--forecast)" stroke="var(--background)" strokeWidth={2} />
+                </g>
+              ))}
+
+              {chart.recorded.map((segment) => (
+                <polyline
+                  key={segment[0].at}
+                  points={segment.map((point) => `${x(point.at)},${y(point.percent)}`).join(" ")}
+                  fill="none"
+                  stroke="var(--recorded)"
                   strokeWidth={2}
-                  strokeDasharray="5 5"
+                  strokeLinejoin="round"
                   strokeLinecap="round"
                 />
-                <circle cx={x(forecast.to)} cy={y(forecast.toPercent)} r={4} fill="var(--series-forecast)" stroke="var(--background)" strokeWidth={2} />
-              </g>
-            ))}
+              ))}
 
-            {chart.recorded.map((segment) => (
-              <polyline
-                key={segment[0].at}
-                points={segment.map((point) => `${x(point.at)},${y(point.percent)}`).join(" ")}
-                fill="none"
-                stroke="var(--series-recorded)"
-                strokeWidth={2}
-                strokeLinejoin="round"
-                strokeLinecap="round"
-              />
-            ))}
+              {latest && (
+                <text x={x(latest.to) + 9} y={y(latest.toPercent)} dy="0.32em" className="chart-text chart-value">
+                  {percent(latest.toPercent)}
+                </text>
+              )}
+              {active && (
+                <circle cx={x(active.at)} cy={y(active.percent)} r={5} fill="var(--recorded)" stroke="var(--background)" strokeWidth={2} />
+              )}
+            </svg>
+          )}
 
-            {latest && (
-              <text x={x(latest.to) + 9} y={y(latest.toPercent)} dy="0.32em" className="chart-text chart-value">
-                {percent(latest.toPercent)}
-              </text>
-            )}
-            {active && (
-              <circle cx={x(active.at)} cy={y(active.percent)} r={5} fill="var(--series-recorded)" stroke="var(--background)" strokeWidth={2} />
-            )}
-          </svg>
-        )}
-
-        {active && (
-          <div
-            className="pointer-events-none absolute top-0 rounded-md border border-current/20 bg-background px-3 py-2 text-sm shadow-sm"
-            style={x(active.at) > width / 2 ? { right: width - x(active.at) + 12 } : { left: x(active.at) + 12 }}
-          >
-            <p className="opacity-70">{hourMinute(active.at)}</p>
-            <p className="mt-1 flex items-center gap-2 whitespace-nowrap">
-              <Key color="var(--series-recorded)" />
-              <strong className="font-semibold">{percent(active.percent)}</strong>
-              <span className="opacity-70">tercatat</span>
-            </p>
-            {activeForecast && (
+          {active && (
+            <div
+              className="pointer-events-none absolute top-0 rounded-md border border-line bg-panel px-3 py-2 text-sm shadow-sm"
+              style={x(active.at) > width / 2 ? { right: width - x(active.at) + 12 } : { left: x(active.at) + 12 }}
+            >
+              <p className="text-soft">{hourMinute(active.at)}</p>
               <p className="mt-1 flex items-center gap-2 whitespace-nowrap">
-                <Key color="var(--series-forecast)" dashed />
-                <strong className="font-semibold">{percent(along(activeForecast, active.at))}</strong>
-                <span className="opacity-70">ditebak dari {hourMinute(activeForecast.from)}</span>
+                <Key color="var(--recorded)" />
+                <strong className="font-semibold">{percent(active.percent)}</strong>
+                <span className="text-soft">tercatat</span>
               </p>
-            )}
-          </div>
-        )}
+              {activeForecast && (
+                <p className="mt-1 flex items-center gap-2 whitespace-nowrap">
+                  <Key color="var(--forecast)" dashed />
+                  <strong className="font-semibold">{percent(along(activeForecast, active.at))}</strong>
+                  <span className="text-soft">ditebak dari {hourMinute(activeForecast.from)}</span>
+                </p>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       {forecasts.length > 0 && <ForecastTable forecasts={forecasts} />}
-    </section>
+    </div>
   );
 }
 
 function ForecastTable({ forecasts }: { forecasts: Forecast[] }) {
   return (
     <details className="mt-3 text-sm">
-      <summary className="cursor-pointer opacity-70">Lihat sebagai tabel</summary>
+      <summary className="cursor-pointer text-soft">Lihat sebagai tabel</summary>
       <table className="mt-2 w-full tabular-nums">
-        <thead className="text-left opacity-70">
+        <thead className="text-left text-soft">
           <tr>
             <th className="py-2 font-normal">Ditebak pada</th>
             <th className="py-2 font-normal">Untuk</th>
@@ -204,7 +208,7 @@ function ForecastTable({ forecasts }: { forecasts: Forecast[] }) {
         </thead>
         <tbody>
           {forecasts.map((forecast) => (
-            <tr key={forecast.from} className="border-t border-current/15">
+            <tr key={forecast.from} className="border-t border-line">
               <td className="py-2">{hourMinute(forecast.from)}</td>
               <td className="py-2">{hourMinute(forecast.to)}</td>
               <td className="py-2 text-right">{percent(forecast.toPercent)}</td>
@@ -225,21 +229,6 @@ function Key({ color, dashed = false }: { color: string; dashed?: boolean }) {
       <line x1="1" x2="17" y1="2" y2="2" stroke={color} strokeWidth="2" strokeLinecap="round" strokeDasharray={dashed ? "3 4" : undefined} />
     </svg>
   );
-}
-
-/** Lebar sebenarnya, supaya tulisan di grafik tidak ikut mengecil di layar HP. */
-function useWidth() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
-
-  useEffect(() => {
-    if (!ref.current) return;
-    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-
-  return [ref, width] as const;
 }
 
 /** Isi menurut satu garis tebakan pada satu saat. Modelnya memang garis lurus. */

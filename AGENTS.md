@@ -7,6 +7,8 @@ Proyek belajar. Pemiliknya ingin paham, bukan sekadar jadi.
 - Baca baterai sekali: npm run battery
 - Catat terus: npm run record (hentikan dengan Ctrl+C). Memakai port 3910 supaya tidak jalan ganda
 - Lihat catatan dan jedanya: npm run history
+- Versi demo: npm run demo (http://127.0.0.1:3901), dibangun dengan npm run demo:build ke folder out
+- Mengganti rekaman demo: npm run demo:record -- <mulai> <selesai>. Hasilnya dilihat umum, jadi minta izin dulu
 - Cek sebelum bilang selesai: npm run lint && npm run typecheck && npm test
 
 ## Cara kerja
@@ -18,7 +20,8 @@ Proyek belajar. Pemiliknya ingin paham, bukan sekadar jadi.
 - Hanya membaca laptop, tidak pernah mengaturnya.
 - Server hanya menerima dari 127.0.0.1.
 - Halaman hanya membaca database, tidak pernah bertanya ke macOS. Yang bertanya cuma pencatat.
-- Laptop 3D (src/app/laptop-scene.tsx) hanya menerima data jadi. Hitungan tetap di src/modules/model.
+- Berkas berakhiran .live.ts hanya ada di versi live. Demo tidak punya server dan tidak membaca laptop.
+- Laptop 3D (src/app/scene) hanya menerima data jadi. Hitungan tetap di src/modules/model.
 - Alamat data memanggil connection() dulu, supaya jawabannya tidak dibekukan saat build.
 - Model menghitung dengan mAh, bukan persen yang tampil.
 - Kode berbahasa Inggris. Komentar, teks layar, dan dokumen berbahasa Indonesia.

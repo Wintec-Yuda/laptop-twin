@@ -1,22 +1,30 @@
 @import "tailwindcss";
 
+/* Selalu gelap: panggungnya memang ruang gelap tempat laptopnya menyala. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --background: #06080c;
+  --foreground: #eef2f7;
+  --soft: #9aa6b5;
+  --line: #1d242e;
+  --panel: #0b0f15;
+  /* Biru: yang tercatat. Oranye: tebakan. Kuning: arus. Berlaku di 3D, grafik, dan garis waktu. */
+  --recorded: #338ced;
+  --forecast: #e76624;
+  --flow: #ffd166;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-panel: var(--panel);
+  --color-recorded: var(--recorded);
+  --color-forecast: var(--forecast);
+  --color-flow: var(--flow);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
@@ -25,28 +33,158 @@ body {
   font-family: var(--font-geist-sans), sans-serif;
 }
 
-/* Warna grafik. Pasangan ini sudah diuji untuk mata buta warna, terang dan gelap. */
-.chart {
-  --series-recorded: #257de0;
-  --series-forecast: #f47230;
-  --chart-grid: #e8e8e8;
+::selection {
+  background: var(--recorded);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--recorded);
+  outline-offset: 3px;
 }
 
 .chart-text {
-  fill: currentColor;
-  fill-opacity: 0.7;
+  fill: var(--soft);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
 .chart-value {
-  fill-opacity: 1;
+  fill: var(--foreground);
 }
 
-@media (prefers-color-scheme: dark) {
-  .chart {
-    --series-recorded: #338ced;
-    --series-forecast: #e76624;
-    --chart-grid: #262626;
+/* Panggung: bertumpuk di layar sempit, tiga kolom di layar lebar. */
+.stage {
+  display: grid;
+  grid-template-areas: "head" "readout" "laptop" "parts" "time" "side";
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stage-laptop {
+  grid-area: laptop;
+  position: relative;
+  height: clamp(20rem, 52svh, 36rem);
+  /* Lantainya memudar ke tepi, bukan terpotong. */
+  mask-image: linear-gradient(to bottom, transparent, #000 4%, #000 82%, transparent);
+}
+
+@media (min-width: 80rem) {
+  .stage {
+    min-height: 100svh;
+    grid-template-areas: "head head head" "readout laptop side" "readout parts side" "time time time";
+    grid-template-columns: 19rem minmax(0, 1fr) 19rem;
+    grid-template-rows: auto minmax(24rem, 1fr) auto auto;
+  }
+
+  /* Gambarnya melebar ke belakang panel, supaya lantainya tidak terpotong. */
+  .stage-laptop {
+    height: auto;
+    margin-inline: -19rem;
+  }
+}
+
+/* Label yang menempel di laptop 3D, dengan garis pendek ke titiknya. */
+.callout {
+  position: relative;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.3rem 0.65rem;
+  background: rgb(6 8 12 / 0.82);
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+}
+
+.callout::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 2.25rem;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.callout-flow {
+  color: var(--flow);
+  transform: translateY(calc(-100% - 2.25rem));
+}
+
+.callout-flow::before {
+  top: 100%;
+}
+
+.callout-battery {
+  color: #8fc4ff;
+  transform: translateY(2.25rem);
+}
+
+.callout-battery::before {
+  bottom: 100%;
+}
+
+.button {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 0.375rem;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  transition: border-color 150ms, background-color 150ms, color 150ms;
+}
+
+.button:hover {
+  border-color: #3a4657;
+}
+
+.button[aria-pressed="true"] {
+  background: #12304f;
+  border-color: var(--recorded);
+}
+
+/* Gerakan hanya ada kalau animasinya menyala. Tanpa itu semuanya langsung tampil utuh. */
+[data-motion="on"] .draw {
+  clip-path: inset(0 100% 0 0);
+}
+
+[data-motion="on"] [data-seen="true"] .draw {
+  /* Dilebihkan, supaya kotak keterangan di tepi tidak ikut terpotong. */
+  clip-path: inset(-2rem);
+  transition: clip-path 1.8s cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+[data-motion="on"] .grow {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+[data-motion="on"] [data-seen="true"] .grow {
+  transform: none;
+  transition: transform 1s cubic-bezier(0.2, 0, 0, 1);
+}
+
+[data-motion="on"] .glide {
+  transition: transform 100ms linear;
+}
+
+[data-motion="on"] .travel {
+  animation: travel 3.2s linear infinite;
+}
+
+.travel {
+  offset-distance: 0;
+}
+
+@keyframes travel {
+  from {
+    left: 0;
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  to {
+    left: 100%;
+    opacity: 0;
   }
 }

@@ -16,8 +16,8 @@ export function ScenarioPanel({ chargeMah, usage, chosen, onChange }: ScenarioPa
   if (!usage) {
     return (
       <section>
-        <h2 className="mt-12 font-medium">Bagaimana kalau</h2>
-        <p className="mt-3 text-sm opacity-70">
+        <h2 className="text-lg font-medium">Bagaimana kalau</h2>
+        <p className="mt-2 text-sm text-soft">
           Butuh catatan saat laptop menganggur dan saat dipakai, masing-masing beberapa menit tanpa charger.
         </p>
       </section>
@@ -26,19 +26,14 @@ export function ScenarioPanel({ chargeMah, usage, chosen, onChange }: ScenarioPa
 
   const usual = usualScenario(usage);
   const scenario = chosen ?? usual;
-  const hours = hoursUntilEmpty(chargeMah, usage, scenario);
+  const usualHours = hoursUntilEmpty(chargeMah, usage, usual);
 
   return (
     <section>
-      <h2 className="mt-12 font-medium">Bagaimana kalau</h2>
-      <p className="mt-1 text-sm opacity-70">
-        Laptop ini memakai sekitar {Math.round(usage.idleMa)} mA saat menganggur dan {Math.round(usage.activeMa)} mA saat
-        aktif.
-      </p>
-
-      <div className="mt-5 grid gap-5 sm:grid-cols-2">
+      <h2 className="text-lg font-medium">Bagaimana kalau</h2>
+      <div className="mt-4 space-y-5">
         <Slider
-          label="Aktif setiap jam"
+          label="Dipakai setiap jam"
           value={scenario.activeMinutes}
           shown={`${scenario.activeMinutes} menit`}
           min={0}
@@ -47,7 +42,7 @@ export function ScenarioPanel({ chargeMah, usage, chosen, onChange }: ScenarioPa
           onChange={(activeMinutes) => onChange({ ...scenario, activeMinutes })}
         />
         <Slider
-          label="Beban saat aktif"
+          label="Beban saat dipakai"
           value={scenario.load}
           shown={`${scenario.load.toLocaleString("id-ID")} kali`}
           min={0.5}
@@ -56,30 +51,19 @@ export function ScenarioPanel({ chargeMah, usage, chosen, onChange }: ScenarioPa
           onChange={(load) => onChange({ ...scenario, load })}
         />
       </div>
-
-      <div className="mt-6 border-y border-current/15 py-4" aria-live="polite">
-        <p className="text-2xl font-semibold">Tahan sekitar {duration(hours)}</p>
-        <p className="mt-1 text-sm opacity-70">
-          Rata-rata {Math.round(scenarioCurrent(usage, scenario))} mA.{" "}
-          {chosen
-            ? `Dengan kebiasaan yang tercatat: ${duration(hoursUntilEmpty(chargeMah, usage, usual))}.`
-            : "Ini kebiasaan yang tercatat dalam 24 jam terakhir."}
-        </p>
-      </div>
-      <div className="mt-3 flex items-start justify-between gap-6 text-sm">
-        <p className="opacity-70">
-          Dihitung dari isi sekarang sampai 0%, dengan laptop tetap menyala. Kenyataannya laptop mati sedikit lebih awal.
-        </p>
-        {chosen && (
-          <button
-            type="button"
-            className="shrink-0 underline underline-offset-4"
-            onClick={() => onChange(null)}
-          >
-            Kembalikan
-          </button>
-        )}
-      </div>
+      <p className="mt-5 text-2xl font-semibold" aria-live="polite">
+        {duration(hoursUntilEmpty(chargeMah, usage, scenario))}
+      </p>
+      <p className="mt-1 text-sm text-soft">
+        {chosen
+          ? `sampai habis, rata-rata ${Math.round(scenarioCurrent(usage, scenario))} mA. Biasanya ${duration(usualHours)}.`
+          : `sampai habis dengan kebiasaan yang tercatat, rata-rata ${Math.round(scenarioCurrent(usage, scenario))} mA.`}
+      </p>
+      {chosen && (
+        <button type="button" className="mt-3 text-sm underline underline-offset-4" onClick={() => onChange(null)}>
+          Kembalikan
+        </button>
+      )}
     </section>
   );
 }
@@ -98,12 +82,12 @@ function Slider({ label, shown, onChange, ...input }: SliderProps) {
   return (
     <label className="block text-sm">
       <span className="flex justify-between">
-        <span className="opacity-70">{label}</span>
+        <span className="text-soft">{label}</span>
         <span className="font-medium tabular-nums">{shown}</span>
       </span>
       <input
         type="range"
-        className="mt-2 w-full accent-[#257de0]"
+        className="mt-2 w-full accent-recorded"
         aria-valuetext={shown}
         onChange={(event) => onChange(Number(event.target.value))}
         {...input}

@@ -38,13 +38,16 @@ export type LivePrediction = {
   at: string;
 };
 
-export type LiveSnapshot = {
-  /** Catatan terbaru di urutan pertama. */
-  readings: LiveReading[];
-  /** true kalau tidak ada catatan baru, jadi angkanya bukan keadaan sekarang. */
+/** Keadaan pada satu saat, dilihat hanya dari catatan sampai saat itu. */
+export type Moment = {
+  reading: LiveReading;
+  /** true kalau tidak ada catatan baru, jadi angkanya bukan keadaan saat itu. */
   stale: boolean;
   /** Kosong kalau model tidak punya dasar untuk menebak. */
   predictions: LivePrediction[];
+};
+
+export type Evaluation = {
   /** Nilai setiap model terhadap yang benar-benar terjadi. */
   scoreBoard: ScoreBoard;
   chart: ForecastChart;
@@ -52,42 +55,60 @@ export type LiveSnapshot = {
   usage: UsageLevels | null;
 };
 
-/** Menyiapkan catatan untuk ditampilkan. Fungsi murni: jamnya diberi dari luar supaya bisa dites. */
-export function buildLiveSnapshot(rows: HistoryRow[], now: Date, limit = 10): LiveSnapshot {
-  const gaps = new Map(findGaps(rows).map((gap) => [gap.to.getTime(), gap]));
-  const latest = rows.at(-1);
+/** Berapa catatan yang sudah ada pada saat itu. */
+export function countUntil(rows: HistoryRow[], at: Date): number {
+  const next = rows.findIndex((row) => row.measuredAt > at);
+  return next === -1 ? rows.length : next;
+}
 
-  const stale = !latest || now.getTime() - latest.measuredAt.getTime() > STALE_AFTER_MS;
+/** Null kalau belum ada catatan. Jamnya diberi dari luar, jadi bisa dipakai untuk sekarang maupun memutar ulang. */
+export function momentAt(rows: HistoryRow[], at: Date): Moment | null {
+  const known = rows.slice(0, countUntil(rows, at));
+  const latest = known.at(-1);
+  if (!latest) return null;
 
+  const stale = at.getTime() - latest.measuredAt.getTime() > STALE_AFTER_MS;
   return {
+    reading: recentReadings(known, 1)[0],
     stale,
-    predictions: stale ? [] : predictAll(rows, latest.fullMah),
+    predictions: stale ? [] : predictAll(known, latest.fullMah),
+  };
+}
+
+/** Menilai seluruh catatan. Lebih berat dari momentAt, jadi cukup dihitung saat catatannya bertambah. */
+export function evaluate(rows: HistoryRow[], now: Date): Evaluation {
+  return {
     scoreBoard: scoreModels(rows),
     chart: buildForecastChart(rows, now, WINDOWS_MINUTES),
     usage: measureUsageLevels(rows),
-    readings: rows
-      .slice(-limit)
-      .reverse()
-      .map((row) => {
-        const gap = gaps.get(row.measuredAt.getTime());
-        return {
-          measuredAt: row.measuredAt.toISOString(),
-          chargeMah: row.chargeMah,
-          fullMah: row.fullMah,
-          rawPercent: (row.chargeMah / row.fullMah) * 100,
-          shownPercent: row.shownPercent,
-          currentMa: row.currentMa,
-          voltageMv: row.voltageMv,
-          healthPercent: (row.fullMah / row.designMah) * 100,
-          cycleCount: row.cycleCount,
-          pluggedIn: row.pluggedIn,
-          charging: row.charging,
-          gapBefore: gap
-            ? { minutes: Math.round((gap.to.getTime() - gap.from.getTime()) / 60_000), reason: gap.reason }
-            : null,
-        };
-      }),
   };
+}
+
+/** Catatan terbaru di urutan pertama. */
+export function recentReadings(rows: HistoryRow[], limit: number): LiveReading[] {
+  const gaps = new Map(findGaps(rows).map((gap) => [gap.to.getTime(), gap]));
+  return rows
+    .slice(-limit)
+    .reverse()
+    .map((row) => {
+      const gap = gaps.get(row.measuredAt.getTime());
+      return {
+        measuredAt: row.measuredAt.toISOString(),
+        chargeMah: row.chargeMah,
+        fullMah: row.fullMah,
+        rawPercent: (row.chargeMah / row.fullMah) * 100,
+        shownPercent: row.shownPercent,
+        currentMa: row.currentMa,
+        voltageMv: row.voltageMv,
+        healthPercent: (row.fullMah / row.designMah) * 100,
+        cycleCount: row.cycleCount,
+        pluggedIn: row.pluggedIn,
+        charging: row.charging,
+        gapBefore: gap
+          ? { minutes: Math.round((gap.to.getTime() - gap.from.getTime()) / 60_000), reason: gap.reason }
+          : null,
+      };
+    });
 }
 
 function predictAll(rows: HistoryRow[], fullMah: number): LivePrediction[] {
