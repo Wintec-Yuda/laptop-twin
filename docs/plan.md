@@ -30,6 +30,11 @@ laptop -> pencatat (1x per menit) -> database -> model -> website
 - Saat tidur, laptop bangun sendiri beberapa detik, kira-kira tiap 11 sampai 17 menit. Jadi satu malam tidur
   bisa berisi beberapa catatan yang berjauhan, bukan satu jeda panjang.
 
+## Aturan mencatat
+- Bertanya tiap 30 detik, menyimpan tiap pengukuran sekali. Waktu ukur jadi kunci utama di tabel.
+- Jeda dihitung dari catatan, tidak disimpan sebagai baris palsu.
+- Jeda disebut "laptop tidur" kalau pencatatnya sama sebelum dan sesudah, dan "pencatat mati" kalau berbeda.
+
 ## Bagian
 | Bagian   | Letak                 | Tugas                                             |
 | -------- | --------------------- | ------------------------------------------------- |
@@ -43,6 +48,7 @@ laptop -> pencatat (1x per menit) -> database -> model -> website
 - [x] 1. Rencana dan kerangka. Selesai kalau: halaman pertama terbuka.
 - [x] 2. Pembaca. Selesai kalau: angkanya cocok dengan macOS.
 - [ ] 3. Pencatat dan database. Selesai kalau: ada baris baru tiap menit, dan waktu tidur tercatat sebagai jeda.
+      Barisnya sudah masuk tiap menit. Jeda karena tidur belum dicoba dengan laptop yang benar-benar ditutup.
 - [ ] 4. Halaman live. Selesai kalau: angkanya berubah sendiri saat charger dicabut.
 
 ## Sesudah setup

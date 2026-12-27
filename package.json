@@ -9,7 +9,9 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "battery": "node scripts/show-battery.ts"
+    "battery": "node scripts/show-battery.ts",
+    "record": "node src/collector/record.ts",
+    "history": "node scripts/show-history.ts"
   },
   "dependencies": {
     "next": "16.5.3",
