@@ -51,6 +51,14 @@ laptop -> pencatat (1x per menit) -> database -> model -> website
   jadi target 5 poin saja belum membuktikan modelnya bagus. Ia juga harus jauh mengalahkan pembanding.
 - Saat yang dinilai berjarak semenit dan saling tumpang tindih, jadi 60 saat bukan 60 bukti terpisah.
 
+## Hasil penilaian pertama (28 Desember 2026, laptop ditinggal satu jam)
+- Tebakan 1 jam meleset 3,8 poin, terlalu pesimis. Pembanding "tidak berubah" hanya 2,8. Modelnya kalah.
+  Baru dari 4 saat yang berdekatan, jadi ini satu kejadian, belum kesimpulan.
+- Rumus baterainya benar: dengan arus yang sungguh terjadi, 04.49 sampai 05.52 dihitung turun 116 mAh, tercatat 121.
+- Yang salah tebakan arusnya. Pemakaian punya dua keadaan: menganggur sekitar 30 mA dan dipakai sekitar 220 mA.
+  Rata-ratanya jatuh di tengah, di angka yang jarang terjadi.
+- Belum dikalibrasi. Mengalikan dengan angka koreksi dari satu kejadian hanya akan cocok untuk kejadian itu.
+
 ## Bagian
 | Bagian   | Letak                 | Tugas                                             |
 | -------- | --------------------- | ------------------------------------------------- |
@@ -70,7 +78,8 @@ laptop -> pencatat (1x per menit) -> database -> model -> website
 
 ## Sesudah setup
 5. Model menebak 1 jam ke depan. (Selesai, belum dinilai.)
-6. Grafik tebakan dan kenyataan, lalu kalibrasi.
+6. Grafik tebakan dan kenyataan (selesai), lalu model versi 2 yang mengenal keadaan menganggur dan aktif.
+   Menunggu data saat laptop dipakai biasa. Versi 2 harus mengalahkan versi 1 dan "tidak berubah" pada data yang sama.
 7. Skenario "kalau beban naik dua kali".
 8. Laptop 3D.
 

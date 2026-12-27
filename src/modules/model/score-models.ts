@@ -66,7 +66,7 @@ export function scoreModels(rows: HistoryRow[], models = MODELS, aheadMinutes = 
  * Isi yang benar-benar tercatat setelah sekian menit. Null kalau di antaranya laptop tidur atau dicas,
  * karena tebakannya memang menganggap laptop terus dipakai dengan baterai.
  */
-function chargeLater(rows: HistoryRow[], start: number, minutes: number): number | null {
+export function chargeLater(rows: HistoryRow[], start: number, minutes: number): number | null {
   const target = rows[start].measuredAt.getTime() + minutes * 60_000;
   if (rows[start].pluggedIn) return null;
 

@@ -31,6 +31,7 @@ describe("buildLiveSnapshot", () => {
       stale: true,
       predictions: [],
       scoreBoard: { moments: 0, scores: [] },
+      chart: { recorded: [], forecasts: [] },
     });
   });
 

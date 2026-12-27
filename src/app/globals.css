@@ -24,3 +24,29 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), sans-serif;
 }
+
+/* Warna grafik. Pasangan ini sudah diuji untuk mata buta warna, terang dan gelap. */
+.chart {
+  --series-recorded: #257de0;
+  --series-forecast: #f47230;
+  --chart-grid: #e8e8e8;
+}
+
+.chart-text {
+  fill: currentColor;
+  fill-opacity: 0.7;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-value {
+  fill-opacity: 1;
+}
+
+@media (prefers-color-scheme: dark) {
+  .chart {
+    --series-recorded: #338ced;
+    --series-forecast: #e76624;
+    --chart-grid: #262626;
+  }
+}

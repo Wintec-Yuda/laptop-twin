@@ -3,6 +3,8 @@
 import { Fragment, useEffect, useState } from "react";
 import type { LivePrediction, LiveReading, LiveSnapshot } from "@/modules/live/live-snapshot";
 import type { ScoreBoard } from "@/modules/model/score-models";
+import { ForecastChart } from "./forecast-chart";
+import { percent } from "./format";
 
 // Catatan baru datang tiap 60 detik, jadi bertanya tiap 10 detik sudah terasa langsung.
 const ASK_EVERY_MS = 10_000;
@@ -76,6 +78,7 @@ export function LiveBattery() {
 
       {!snapshot.stale && <Predictions predictions={snapshot.predictions} pluggedIn={latest.pluggedIn} />}
 
+      <ForecastChart chart={snapshot.chart} />
       <Scores board={snapshot.scoreBoard} />
 
       <h2 className="mt-12 font-medium">Catatan terakhir</h2>
@@ -217,10 +220,6 @@ function points(value: number): string {
 function lean(bias: number): string {
   if (Math.abs(bias) < 0.3) return "seimbang";
   return `${points(Math.abs(bias))} ${bias > 0 ? "terlalu optimis" : "terlalu pesimis"}`;
-}
-
-function percent(value: number): string {
-  return `${value.toFixed(1).replace(".", ",")}%`;
 }
 
 function number(value: number): string {
